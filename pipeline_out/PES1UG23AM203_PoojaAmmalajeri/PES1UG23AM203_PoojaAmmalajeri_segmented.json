@@ -1,0 +1,108 @@
+{
+  "source": "PES1UG23AM203_PoojaAmmalajeri.pdf",
+  "type": "student",
+  "tasks": {
+    "1.1A": {
+      "text_chunks": [
+        "Step 1: Edited the code changed the br according to attacker br",
+        "Step 2: ran the task in attacker terminal",
+        "Step 3: ping 8.8.8.8 in host a terminal step",
+        "Step 4: returned to non-root mode",
+        "Observation: In root mode i could sniff the packets as shown in the wireshark packet capture but when did the same thing in non root mode permission denied.",
+        "Understanding: Packet sniffing needs privileged mode to get activated hence when attacker is in that mode and opens raw socket it is possible to sniff the packets."
+      ],
+      "image_paths": [
+        "PES1UG23AM203_PoojaAmmalajeri_p1_img0.png",
+        "PES1UG23AM203_PoojaAmmalajeri_p2_img0.png",
+        "PES1UG23AM203_PoojaAmmalajeri_p2_img1.png"
+      ]
+    },
+    "1.1B-ICMP": {
+      "text_chunks": [
+        "Step 1: Changed the br in code to attacker br",
+        "Step 2: Run the task in attacker terminal Step",
+        "Step 2: ping 8.8.8.8 in host a",
+        "Observation: As the ICMP filter is applied only ICMP protocol packets are being captured as shown in the Wireshark capture.",
+        "Understanding: We can snif only the kind of packets we need and can ditch the one not needed and we understand the importance of filter ,filter='icmp\u2019."
+      ],
+      "image_paths": [
+        "PES1UG23AM203_PoojaAmmalajeri_p3_img0.png",
+        "PES1UG23AM203_PoojaAmmalajeri_p3_img1.png",
+        "PES1UG23AM203_PoojaAmmalajeri_p3_img2.png"
+      ]
+    },
+    "1.1B-TCP": {
+      "text_chunks": [
+        "Step 1: Changed the br in code to attacker br",
+        "Step 2: Run the task in attacker terminal Step",
+        "Step 2: telnet 10.9.0.1 in host a",
+        "Observation: As seen in the wireshark capture only from the port 23 the packets has been sniffed having the tcp protocol TCP SYN indicates it and number 23 denotes port 23.",
+        "Understanding: We can sniff the packets from the port which we need by applying the filter filter='tcp and src host 10.9.0.5 and dst port 23'."
+      ],
+      "image_paths": [
+        "PES1UG23AM203_PoojaAmmalajeri_p4_img0.png"
+      ]
+    },
+    "1.1B-Subnet": {
+      "text_chunks": [
+        "Step 1: Changed the br in code to attacker br",
+        "Step 2: Run the task in attacker terminal Step",
+        "Step 2: ping 192.168.254.1 in host a",
+        "Observation: it had captured the packets from the subnet 192.168.254.0/24 as the destination there shows 192.168.254.1.",
+        "Understanding: With the help of above three tasks we understand the importance of filter and different type of filter than can be applied to sniff the packet as seen in here filter='src net 192.168.254.0/24\u2019."
+      ],
+      "image_paths": [
+        "PES1UG23AM203_PoojaAmmalajeri_p5_img0.png",
+        "PES1UG23AM203_PoojaAmmalajeri_p5_img1.png",
+        "PES1UG23AM203_PoojaAmmalajeri_p6_img0.png",
+        "PES1UG23AM203_PoojaAmmalajeri_p6_img1.png",
+        "PES1UG23AM203_PoojaAmmalajeri_p6_img2.png"
+      ]
+    },
+    "1.2": {
+      "text_chunks": [
+        "Steps : Just run both Task1.2A and Task 1.2B in the attacker terminal",
+        "Observation: In first task the ip addresses are in local network and hence the spoof packets has been sent successfully and we got a reply to our request  i.e., the host replied to attacker not the real host while in the second task the ip addresses are not in the local network hence there is no reply to our request and warning is raised saying MAC address is not found.",
+        "Understanding: It is important to know the mac address and the ip address to which we are spoofing the packets should be in the local network."
+      ],
+      "image_paths": [
+        "PES1UG23AM203_PoojaAmmalajeri_p7_img0.png",
+        "PES1UG23AM203_PoojaAmmalajeri_p8_img0.png",
+        "PES1UG23AM203_PoojaAmmalajeri_p8_img1.png",
+        "PES1UG23AM203_PoojaAmmalajeri_p9_img0.png",
+        "PES1UG23AM203_PoojaAmmalajeri_p9_img1.png"
+      ]
+    },
+    "1.3": {
+      "text_chunks": [
+        "Step: run the task with some random ip address (I have used 10.9.0.6)",
+        "Observation: Packets are sent until the reply as we can see in the wireshark output and the terminal output displays how many routers are present inbetween the requested ip.",
+        "Understanding: Understood how the traceroute function works by sending a small packet and we can get to know how the packet travels to the destination ip we provided."
+      ],
+      "image_paths": [
+        "PES1UG23AM203_PoojaAmmalajeri_p10_img0.png"
+      ]
+    },
+    "1.4": {
+      "text_chunks": [
+        "Step 1:Change the br in the code to attacker br",
+        "Step 2: Run the task in the attacker terminal Step",
+        "Step 3: ping non-existing ip 1.2.3.4 in host a",
+        "Observation: The host has pinged non-existent ip 1.2.3.4 so the attcker has sniffed it and spoofing the packets through the same ip 1.2.3.4 hence the host a is still able to get reply from that ip as shown in the wireshark output and terminal of attacker.",
+        "Understanding: The concept of sniffing and spoofing the packets is understood by this task and how the attacker use even the non-existent ip to spoof the packet."
+      ],
+      "image_paths": [
+        "PES1UG23AM203_PoojaAmmalajeri_p11_img0.png",
+        "PES1UG23AM203_PoojaAmmalajeri_p12_img0.png",
+        "PES1UG23AM203_PoojaAmmalajeri_p12_img1.png",
+        "PES1UG23AM203_PoojaAmmalajeri_p13_img0.png"
+      ]
+    }
+  },
+  "unmatched": [
+    {
+      "page_num": 1,
+      "reason": "Cover page"
+    }
+  ]
+}

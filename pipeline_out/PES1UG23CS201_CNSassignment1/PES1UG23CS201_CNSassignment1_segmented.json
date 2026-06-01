@@ -1,0 +1,86 @@
+{
+  "source": "PES1UG23CS201_CNSassignment1.pdf",
+  "type": "student",
+  "tasks": {
+    "1.1A": {
+      "text_chunks": [
+        "This code sniffs all packets using Scapy \u2018s sniff() function. The packets passing through the interface br-2d58e5a3c7e2 (attacker\u2019s interface) are sniffed and as a result of the callback function print_pkt() all the packets info along with headers are displayed in the terminal .",
+        "When tried to Sniff without the root privilege the following  was the output in the terminal",
+        "Permission to sniff was denied. This happened because non-root users are not allowed to open raw sockets due to security restrictions in the Linux kernel."
+      ],
+      "image_paths": [
+        "PES1UG23CS201_CNSassignment1_p1_img0.png",
+        "PES1UG23CS201_CNSassignment1_p2_img0.png",
+        "PES1UG23CS201_CNSassignment1_p2_img1.png",
+        "PES1UG23CS201_CNSassignment1_p2_img2.png"
+      ]
+    },
+    "1.1B-ICMP": {
+      "text_chunks": [
+        "Applying Packet Filters to Capture certain types of packets for example: ICMP, TCP packet and Subnet .",
+        "The packets through the interface 2d58e5a3c7e2 and only of type ICMP are sniffed and the contents of the  packets are displayed in the terminal .",
+        "When the filter was set to Only ICMP packets this was the corresponding output"
+      ],
+      "image_paths": [
+        "PES1UG23CS201_CNSassignment1_p3_img0.png",
+        "PES1UG23CS201_CNSassignment1_p3_img1.png",
+        "PES1UG23CS201_CNSassignment1_p4_img0.png",
+        "PES1UG23CS201_CNSassignment1_p4_img1.png"
+      ]
+    },
+    "1.1B-TCP": {
+      "text_chunks": [
+        "Capture any TCP packet that comes from a particular IP and with a destination port number 23",
+        "This Python script uses the Scapy library to sniff network packets. It listens on the interface br-2d58e5a3c7e2 and applies a filter to capture only TCP packets originating from the IP address 10.9.0.5 with a destination port of 23 i.e Telnet .",
+        "When telnet 10.9.0.1 was entered in the host A terminal :The output shows that our sniffer captured TELNET traffic coming from 10.9.0.5 to port 23, displaying all the packet details like Ethernet, IP, and TCP headers."
+      ],
+      "image_paths": [
+        "PES1UG23CS201_CNSassignment1_p5_img0.png"
+      ]
+    },
+    "1.1B-Subnet": {
+      "text_chunks": [
+        "Capture packets that come from or go to a particular subnet",
+        "It listens on the network interface br-2d58e5a3c7e2 and applies a filter to capture packets whose source IP address belongs to the 172.17.0.0/24 subnet.",
+        "As you can see in the wireshark output the destination address of all the ICMP packets is 192.168.254.2 which is a request, but there are no replies .There are no packets observed from the subnet mentioned in the code.",
+        "There are no packets from the 172.17.0.0/24 network coming through the attcker\u2019s interface."
+      ],
+      "image_paths": [
+        "PES1UG23CS201_CNSassignment1_p6_img0.png",
+        "PES1UG23CS201_CNSassignment1_p6_img1.png",
+        "PES1UG23CS201_CNSassignment1_p7_img0.png",
+        "PES1UG23CS201_CNSassignment1_p7_img1.png",
+        "PES1UG23CS201_CNSassignment1_p7_img2.png"
+      ]
+    },
+    "1.2": {
+      "text_chunks": [
+        "Task 1.2 : Packet Spoofing",
+        "It first creates an IP layer (IPLayer) and sets the source IP to 10.9.0.1 and the destination IP to 10.9.0.5. Then, it builds an ICMP layer (ICMPpkt), which by default is an ICMP Echo Request (ping). These two layers are combined into a single packet (pkt), and pkt.show() is used to display its structure and contents. Send(pkt, verbose=0) transmits the packet onto the network .",
+        "The spoofed packet is displayed on the terminal .",
+        "This Wireshark captures a spoofed ICMP Echo Request from 10.9.0.1 to 10.9.0.5 and the corresponding Echo Reply.",
+        "This script uses Scapy ,forges an ICMP Echo Request that pretends to come from 10.9.0.11 and sends it to 10.9.0.99 and displays the packet\u2019s details .",
+        "The code performs traceroute using Scapy, it sends ICMP Echo Requests to a target host, starting with a TTL of 1 and increasing it by 1 for each hop. Each router along the path replies when TTL expires, revealing its IP. The process continues until the destination replies, showing the route taken.",
+        "The output shows that target IP was reachable directly by just one hop.",
+        "This code uses Scapy to sniff ICMP packets from the IP address 10.9.0.5 on the interface br-2d58e5a3c7e2. When it captures such a packet, it first displays the original source and destination IP addresses. It then creates a spoofed ICMP Echo Reply by swapping the source and destination IPs, keeping the same Internet Header Length, ICMP ID, sequence number, and data payload from the original packet."
+      ],
+      "image_paths": [
+        "PES1UG23CS201_CNSassignment1_p8_img0.png",
+        "PES1UG23CS201_CNSassignment1_p9_img0.png",
+        "PES1UG23CS201_CNSassignment1_p9_img1.png",
+        "PES1UG23CS201_CNSassignment1_p10_img0.png",
+        "PES1UG23CS201_CNSassignment1_p11_img0.png",
+        "PES1UG23CS201_CNSassignment1_p11_img1.png",
+        "PES1UG23CS201_CNSassignment1_p13_img0.png",
+        "PES1UG23CS201_CNSassignment1_p13_img1.png",
+        "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p14_img0.png"
+      ]
+    }
+  },
+  "unmatched": [
+    {
+      "page_num": 1,
+      "reason": "Introduction page"
+    }
+  ]
+}

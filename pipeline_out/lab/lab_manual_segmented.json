@@ -1,0 +1,62 @@
+{
+  "source": "lab_manual.pdf",
+  "type": "lab",
+  "tasks": {
+    "1.1A": {
+      "description": "Sniff IP packets using Scapy",
+      "expected_outputs": [
+        "Screenshot of captured packets",
+        "Explanation of observations"
+      ],
+      "text": "Run Task1.1A.py, capture IP packets, and demonstrate packet capture."
+    },
+    "1.1B-ICMP": {
+      "description": "Capture ICMP packets using Scapy",
+      "expected_outputs": [
+        "Screenshot of captured ICMP packets",
+        "Explanation of observations"
+      ],
+      "text": "Run Task1.1B-ICMP.py, capture ICMP packets, and demonstrate packet capture."
+    },
+    "1.1B-TCP": {
+      "description": "Capture TCP packets using Scapy",
+      "expected_outputs": [
+        "Screenshot of captured TCP packets",
+        "Explanation of observations"
+      ],
+      "text": "Run Task1.1B-TCP.py, capture TCP packets, and demonstrate packet capture."
+    },
+    "1.1B-Subnet": {
+      "description": "Capture packets from a specific subnet using Scapy",
+      "expected_outputs": [
+        "Screenshot of captured packets from the subnet",
+        "Explanation of observations"
+      ],
+      "text": "Run Task1.1B-Subnet.py, capture packets from a specific subnet, and demonstrate packet capture."
+    },
+    "1.2": {
+      "description": "Spoof IP packets with an arbitrary source IP address",
+      "expected_outputs": [
+        "Screenshot of spoofed packets",
+        "Explanation of observations"
+      ],
+      "text": "Run Task1.2A.py and Task1.2B.py, spoof IP packets, and demonstrate packet spoofing."
+    },
+    "1.3": {
+      "description": "Implement a simple traceroute tool using Scapy",
+      "expected_outputs": [
+        "Screenshot of traceroute output",
+        "Explanation of observations"
+      ],
+      "text": "Run Task1.3.py, implement a simple traceroute tool, and demonstrate traceroute functionality."
+    },
+    "1.4": {
+      "description": "Sniff and spoof packets to simulate a response from a non-existing IP address",
+      "expected_outputs": [
+        "Screenshot of spoofed response packets",
+        "Explanation of observations"
+      ],
+      "text": "Run Task1.4.py, sniff and spoof packets, and demonstrate packet spoofing."
+    }
+  }
+}

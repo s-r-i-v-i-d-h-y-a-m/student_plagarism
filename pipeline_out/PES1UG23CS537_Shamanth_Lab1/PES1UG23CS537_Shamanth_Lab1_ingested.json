@@ -1,0 +1,289 @@
+{
+  "source": "PES1UG23CS537_Shamanth_Lab1.pdf",
+  "total_pages": 16,
+  "total_images": 27,
+  "total_flagged_images": 0,
+  "pages": [
+    {
+      "page_num": 1,
+      "text": "COMPUTER NETWORK SECURITY  \n LAB 1 - SNIFFING AND SPOOFING  \n  \n  \n\u2022 NAME: SHAMANTH R GOWDA   \n\u2022 SRN: PES1UG23CS537   \n\u2022 SECTION: I   \n\u2022 DATE: 30-10-2025     \nLAB ENVIRONMENT SETUP  \nThe lab setup utilizes three containers on the same LAN (Attacker, Host-A, and HostB). \nAll attacks are performed from the attacker container, while Host-A and Host-B serve \nas user machines. The network interfaces are set up according to lab manual guidelines.  \nTASK 1.1: PACKET SNIFFING WITH SCAPY  \nTASK 1.1A: SNIFF IP PACKETS  \n\u25cf PROCEDURE:  \n\u25cf Used Task1.1A.py on the attacker container with Wireshark monitoring \nthe same network interface (br-*).  \n\u25cf Host-A was used to send ping requests to IP 8.8.8.8.  \n\u25cf Verified capturing of ICMP echo requests and replies both via terminal \nand Wireshark.  \n\u25cf OBSERVATION:  \n\u25cf Scapy successfully sniffed IP packets when run as root. Output displayed \nkey IP and ICMP fields.",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p1_img0.png",
+          "width": 386,
+          "height": 197,
+          "size_bytes": 82366,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 2,
+      "text": "\u25cf Wireshark capture confirmed packet details matched Scapy's printouts of \npacket headers.",
+      "images": []
+    },
+    {
+      "page_num": 3,
+      "text": "",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p3_img0.png",
+          "width": 539,
+          "height": 290,
+          "size_bytes": 136592,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p3_img1.png",
+          "width": 540,
+          "height": 284,
+          "size_bytes": 128731,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p3_img2.png",
+          "width": 543,
+          "height": 277,
+          "size_bytes": 100423,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 4,
+      "text": "",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p4_img0.png",
+          "width": 574,
+          "height": 292,
+          "size_bytes": 74471,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p4_img1.png",
+          "width": 575,
+          "height": 346,
+          "size_bytes": 103359,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 5,
+      "text": "TASK 1.1B: APPLYING PACKET FILTERS  \n\u25cf ICMP Filter:  \n\u25cf Used Task1.1B-ICMP.py to restrict sniffing to ICMP packets.  \n\u25cf Sent pings to 8.8.8.8, and observed only ICMP packets captured.  \n\u25cf TCP Filter:  \n\u25cf Used Task1.1B-TCP.py to capture TCP packets from a specific IP to \ndestination port 23 (Telnet).  \n\u25a0 Executed Telnet from Host-A and observed TCP SYN/ACK packets \ncaptured.  \n\u25cf Subnet Filter:  \n\u25a0 Used Task1.1B-Subnet.py to filter traffic from/to subnet \n192.168.254.0/24.",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p5_img0.png",
+          "width": 424,
+          "height": 275,
+          "size_bytes": 153076,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p5_img1.png",
+          "width": 538,
+          "height": 287,
+          "size_bytes": 113016,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 6,
+      "text": "\u25a0 Observed only packets within this subnet captured in both terminal \nand Wireshark.",
+      "images": []
+    },
+    {
+      "page_num": 7,
+      "text": "",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p7_img0.png",
+          "width": 589,
+          "height": 287,
+          "size_bytes": 62159,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p7_img1.png",
+          "width": 597,
+          "height": 291,
+          "size_bytes": 53436,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p7_img2.png",
+          "width": 597,
+          "height": 295,
+          "size_bytes": 108980,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 8,
+      "text": "",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p8_img0.png",
+          "width": 650,
+          "height": 289,
+          "size_bytes": 178023,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p8_img1.png",
+          "width": 649,
+          "height": 288,
+          "size_bytes": 58717,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p8_img2.png",
+          "width": 606,
+          "height": 358,
+          "size_bytes": 164508,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 9,
+      "text": "",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p9_img0.png",
+          "width": 554,
+          "height": 325,
+          "size_bytes": 113523,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p9_img1.png",
+          "width": 589,
+          "height": 383,
+          "size_bytes": 187834,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 10,
+      "text": "TASK 1.2: PACKET SPOOFING PROCEDURE:  \n\u25cf Used Scapy to send ICMP echo request packets with spoofed source IPs.  \n\u25cf Run Python script to craft and send packets, then analyzed network with \nWireshark.  \nOBSERVATION:  \n\u25cf Packets with manually set source and destination IPs were transmitted. ICMP \necho requests appeared to originate from arbitrary IPs (e.g., 10.9.0.1 or \n10.9.0.11), and receivers occasionally replied to the spoofed address.  \n\u25cf Wireshark captured the spoofed packets and the replies, confirming the attack.",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p10_img0.png",
+          "width": 515,
+          "height": 275,
+          "size_bytes": 94720,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p10_img1.png",
+          "width": 643,
+          "height": 355,
+          "size_bytes": 213220,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 11,
+      "text": "",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p11_img0.png",
+          "width": 449,
+          "height": 279,
+          "size_bytes": 47386,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p11_img1.png",
+          "width": 649,
+          "height": 285,
+          "size_bytes": 121520,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 12,
+      "text": "TASK 1.3: TRACEROUTE IMPLEMENTATION  \n  \n\u25cf PROCEDURE:  \n\u25cf Used Task1.3.py to implement traceroute using Scapy.  \n\u25cf Input IP 10.9.0.6 and observed TTL-based ICMP replies and route tracking.  \n  \n\u25cf OBSERVATION:  \n\u25cf The traceroute script incremented TTL and used ICMP echo requests to \ncount hops. Only one hop (direct communication) was recorded for local \naddresses.  \n\u25cf The result matched standard traceroutes tools and Wireshark packet \nsequencing.",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p12_img0.png",
+          "width": 648,
+          "height": 285,
+          "size_bytes": 58440,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p12_img1.png",
+          "width": 647,
+          "height": 304,
+          "size_bytes": 138237,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 13,
+      "text": "TASK 1.4: SNIFFING AND THEN SPOOFING  \n  \n\u25cf PROCEDURE:  \n\u25cf Host-A pings a non-existent IP (1.2.3.4).  \n\u25cf Attacker sniffs these requests and for each, creates a crafted ICMP echo \nreply mimicking a response from 1.2.3.4, effectively making Host-A think \nthe remote host is alive.  \n\u25cf OBSERVATION:  \n\u25cf Sniffed packets are used to automatically craft echo replies with swapped \nsource and destination, and correct payload/IDs.  \n\u25cf Wireshark and command-line results show successful spoofing, with Host-\nA receiving replies from the fake IP",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p13_img0.png",
+          "width": 614,
+          "height": 210,
+          "size_bytes": 46551,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p13_img1.png",
+          "width": 644,
+          "height": 309,
+          "size_bytes": 184284,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 14,
+      "text": "",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p14_img0.png",
+          "width": 633,
+          "height": 282,
+          "size_bytes": 72854,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p14_img1.png",
+          "width": 559,
+          "height": 253,
+          "size_bytes": 64821,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p14_img2.png",
+          "width": 644,
+          "height": 302,
+          "size_bytes": 187828,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 15,
+      "text": "Task  \nObjective/Description  \nKey Steps Performed  Main  \nObservation  \n1.1A Sniffer  \nUse Scapy to sniff IP packets \nfrom the attacker container  \nRun Task1.1A.py; ping \nIP from Host-A; \nobserve in Wireshark  \nPackets captured, \nrequire root \nprivilege  \n1.1B Filters  \nApply BPF filters for ICMP, TCP, \nsubnet capture  \nCapture only ICMP \npackets, TCP port 23 \ntraffic, or subnet \npackets using Scapy \nand Wireshark  \nFilters limit \ncapture to \nspecified traffic  \n1.2 Spoofing  Spoof ICMP echo requests with \narbitrary source IPs  \nUse Scapy to send \nrequests. Observe \nwith Wireshark if \nreceiver replies to \nspoofed source IP  \nSpoofed packets \naccepted, reply \npossible  \n1.3  \nTraceroute  \nImplement traceroute using \nScapy, estimate hops to \ndestination  \nIncrement TTL in \nICMP requests, record \nreplies, compare with \nWireshark  \nTTL-based hop \ncount matches \ntheory  \n1.4  \nSniff/Spoof  \nSniff ICMP requests and send \ncrafted echo replies to victim \nfrom non-existent IP  \nAttacker sniffs, then \nsends reply mimicking \nfake host. Victim \nthinks remote host is \nalive  \nVictim receives \nreplies from fake \naddresses",
+      "images": []
+    },
+    {
+      "page_num": 16,
+      "text": "CONCLUSION  \nThis lab showed how easily packets can be sniffed, filtered, and spoofed in a local \nnetwork using Scapy and Wireshark. It highlights basic security risks and reinforces \nwhy strong controls and monitoring are necessary to keep networks safe",
+      "images": []
+    }
+  ]
+}

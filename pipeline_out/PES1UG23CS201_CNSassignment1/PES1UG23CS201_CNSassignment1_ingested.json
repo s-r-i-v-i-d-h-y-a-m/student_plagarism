@@ -1,0 +1,252 @@
+{
+  "source": "PES1UG23CS201_CNSassignment1.pdf",
+  "total_pages": 14,
+  "total_images": 23,
+  "total_flagged_images": 0,
+  "pages": [
+    {
+      "page_num": 1,
+      "text": "Computer Network Security Lab \nassignment 1  \nName :Diyaa Girish                      Section : D            Branch : CSE \nSRN : PES1UG23CS201                Semester : 5  \n \n1. Sniffing  \n         Task 1.1A  \n CODE : (1.1A.py) \n #!/usr/bin/python3 \nfrom scapy.all import * \nprint(\"SNIFFING PACKETS...\"); \ndef print_pkt(pkt): \n    pkt.show() \npkt = sniff(iface = \"br-2d58e5a3c7e2\",prn=print_pkt) \nThis code sniffs all packets using Scapy \u2018s sniff() function. The packets passing \nthrough the interface br-2d58e5a3c7e2 (attacker\u2019s interface) are sniffed and as \na result of the callback function print_pkt() all the packets info along with \nheaders are displayed in the terminal . \n \nOutput in Wireshark",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p1_img0.png",
+          "width": 1252,
+          "height": 281,
+          "size_bytes": 245974,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 2,
+      "text": "Output in Terminal \nSince the callback function given inside sniff() was to print the packets \ninformation ,the terminal consists of the packets content along with its \nheaders. \n \n \n \nTrying to run the code without root privilege  :",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p2_img0.png",
+          "width": 1265,
+          "height": 294,
+          "size_bytes": 362985,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p2_img1.png",
+          "width": 1255,
+          "height": 683,
+          "size_bytes": 291574,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p2_img2.png",
+          "width": 1256,
+          "height": 678,
+          "size_bytes": 247157,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 3,
+      "text": "When tried to Sniff without the root privilege the following  was the output in the terminal \n \n \nPermission to sniff was denied. \nThis happened because non-root users are not allowed to open raw sockets due to security \nrestrictions in the Linux kernel. \nTask1.1B: \nApplying Packet Filters to Capture certain types of packets for example: ICMP, \nTCP packet and Subnet . \n1)ICMP packet \n  CODE : (Task 1.1B-ICMP.py) \n#! / usr/bin/python3 \nfrom scapy.all import * \nprint (\"SNIFFING PACKETS...\"); \ndef print_pkt(pkt): \n    pkt.show() \npkt = sniff (iface = \"br-2d58e5a3c7e2\",filter='icmp', prn=print_pkt) \nThe packets through the interface 2d58e5a3c7e2 and only of type ICMP are sniffed and the \ncontents of the  packets are displayed in the terminal . \n     When the filter was set to Only ICMP packets this was the corresponding output",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p3_img0.png",
+          "width": 883,
+          "height": 304,
+          "size_bytes": 251341,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p3_img1.png",
+          "width": 1258,
+          "height": 68,
+          "size_bytes": 35692,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 4,
+      "text": "Wireshark output \n \nAs we can see only ICMP type packets are appearing in wireshark  when 8.8.8.8 was pinged.",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p4_img0.png",
+          "width": 1250,
+          "height": 667,
+          "size_bytes": 291823,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p4_img1.png",
+          "width": 1259,
+          "height": 343,
+          "size_bytes": 419893,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 5,
+      "text": "2) Capture any TCP packet that comes from a particular IP and with a \ndestination port number 23 \nCODE : (Task 1.1B-TCP.py) \n#!/usr/bin/python3 \nfrom scapy.all import * \nprint (\"SNIFFING PACKETS...\") \ndef print_pkt(pkt): \n    pkt.show() \npkt = sniff (iface = \"br-2d58e5a3c7e2\",filter='tcp and src host 10.9.0.5 and dst \nport 23', prn=print_pkt) \nThis Python script uses the Scapy library to sniff network packets. It listens on the interface \nbr-2d58e5a3c7e2 and applies a filter to capture only TCP packets originating from the IP \naddress 10.9.0.5 with a destination port of 23 i.e Telnet .",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p5_img0.png",
+          "width": 1262,
+          "height": 680,
+          "size_bytes": 261246,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 6,
+      "text": "When telnet 10.9.0.1 was entered in the host A terminal :The output shows that our sniffer \ncaptured TELNET traffic coming from 10.9.0.5 to port 23, displaying all the packet details like \nEthernet, IP, and TCP headers. \nWireshark Output  \n \n \n3)Capture packets that come from or go to a particular subnet \nCODE : \n#!/usr/bin/python3 \nfrom scapy.all import * \nprint(\"SNIFFING PACKETS...\") \ndef print_pkt(pkt): \n    pkt.show()",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p6_img0.png",
+          "width": 1256,
+          "height": 680,
+          "size_bytes": 253784,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p6_img1.png",
+          "width": 1266,
+          "height": 344,
+          "size_bytes": 413674,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 7,
+      "text": "pkt = sniff(iface = \"br-2d58e5a3c7e2\",filter='src net 172.17.0.0/24', \nprn=print_pkt) \n \nIt listens on the network interface br-2d58e5a3c7e2 and applies a \nfilter to capture packets whose source IP address belongs to the \n172.17.0.0/24 subnet. \n \n \nAs you can see in the wireshark output the destination address of all \nthe ICMP packets is 192.168.254.2 which is a request, but there are \nno replies .There are no packets observed from the subnet \nmentioned in the code.",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p7_img0.png",
+          "width": 1600,
+          "height": 857,
+          "size_bytes": 972530,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p7_img1.png",
+          "width": 1344,
+          "height": 388,
+          "size_bytes": 470134,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p7_img2.png",
+          "width": 1350,
+          "height": 116,
+          "size_bytes": 27711,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 8,
+      "text": "There are no packets from the 172.17.0.0/24 network coming \nthrough the attcker\u2019s interface. \nTask 1.2 : Packet Spoofing \n1)  CODE : \n   #!/usr/bin/python3 \nfrom scapy.all import * \nprint (\"SENDING SPOOFED ICMP PACKET...\") \nIPLayer = IP() \nIPLayer.src=\"10.9.0.1\" \nIPLayer.dst=\"10.9.0.5\" \nICMPpkt = ICMP() \npkt = IPLayer/ICMPpkt \npkt. show () \nsend(pkt,verbose=0) \n \nIt first creates an IP layer (IPLayer) and sets the source IP to \n10.9.0.1 and the destination IP to 10.9.0.5. Then, it builds an \nICMP layer (ICMPpkt), which by default is an ICMP Echo \nRequest (ping). These two layers are combined into a single \npacket (pkt), and pkt.show() is used to display its structure and \ncontents. Send(pkt, verbose=0) transmits the packet onto the \nnetwork .",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p8_img0.png",
+          "width": 1340,
+          "height": 486,
+          "size_bytes": 141387,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 9,
+      "text": "The spoofed packet is displayed on the terminal . \n \nThis Wireshark captures a spoofed ICMP Echo Request from 10.9.0.1 \nto 10.9.0.5 and the corresponding Echo Reply. \n \n2)CODE :  \n #!/usr/bin/python3 \nfrom scapy.all import * \nprint (\"SENDING SPOOFED ICMP PACKET...\") \nIPLayer = IP() \nIPLayer.src=\"10.9.0.11\" \nIPLayer.dst=\"10.9.0.99\" \nICMPpkt = ICMP() \npkt = IPLayer/ICMPpkt \npkt. show() \nsend(pkt,verbose=0) \nThis script uses Scapy ,forges an ICMP Echo Request that pretends to \ncome from 10.9.0.11 and sends it to 10.9.0.99 and displays the \npacket\u2019s details . \nWireshark output",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p9_img0.png",
+          "width": 1330,
+          "height": 150,
+          "size_bytes": 174214,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p9_img1.png",
+          "width": 939,
+          "height": 111,
+          "size_bytes": 136110,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 10,
+      "text": "3)Traceroute  \n    CODE :  \n      #!/usr/bin/python3 \nfrom scapy.all import * \n'''Usage:  ./traceroute.py \" hostname or ip address\"''' \nhost=sys.argv[1] \nprint (\"Traceroute \"+ host) \nttl=1 \nwhile 1: \n    IPLayer=IP () \n    IPLayer.dst=host \n    IPLayer.ttl=ttl \n    ICMPpkt=ICMP() \n    pkt=IPLayer/ICMPpkt \n    replypkt = sr1(pkt,verbose=0) \n    if replypkt is None:",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p10_img0.png",
+          "width": 1333,
+          "height": 517,
+          "size_bytes": 149656,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 11,
+      "text": "break \n    elif replypkt [ICMP].type==0: \n        print(f\"{ttl} hops away: \", replypkt [IP].src) \n        print( \"Done\", replypkt [IP].src) \n        break \n    else: \n        print (f\"{ttl} hops away: \", replypkt [IP].src) \n        ttl+=1 \nThis code performs traceroute using Scapy, it sends ICMP Echo \nRequests to a target host, starting with a TTL of 1 and increasing it by \n1 for each hop. Each router along the path replies when TTL expires, \nrevealing its IP. The process continues until the destination replies, \nshowing the route taken. \n \nThe output shows that target IP was reachable directly by just one \nhop. \nWireshark output  \n \nThe Wireshark output for the traceroute shows a single ICMP echo \nreply from 10.9.0.5 which means the target was reached in one hop.",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p11_img0.png",
+          "width": 511,
+          "height": 138,
+          "size_bytes": 65295,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p11_img1.png",
+          "width": 1344,
+          "height": 244,
+          "size_bytes": 231608,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 12,
+      "text": "4)Sniffing and then spoofing \n CODE :  \n#!/usr/bin/python3 \nfrom scapy.all import * \ndef spoof_pkt(pkt): \n    newseq=0 \n    if ICMP in pkt: \n        print(\"original packet.........\") \n        print(\"source IP :\", pkt [IP].src) \n        print(\"Destination IP :\", pkt [IP]. dst) \n        srcip = pkt [IP]. dst \n        dstip = pkt[IP].src \n        newihl = pkt [IP]. ihl \n        newtype = 0 \n        newid = pkt [ICMP].id \n        newseq = pkt [ICMP]. seq \n        data = pkt [Raw]. load \n        IPLayer = IP (src=srcip, dst=dstip, ihl=newihl) \n        ICMPpkt = ICMP (type=newtype, id=newid, seq=newseq) \n        newpkt = IPLayer/ICMPpkt/data \n        print (\"spoofed packet........\") \n        print (\"Source IP:\", newpkt [IP].src) \n        print (\"Destination IP:\", newpkt [IP]. dst) \n        send (newpkt, verbose=0)",
+      "images": []
+    },
+    {
+      "page_num": 13,
+      "text": "pkt = sniff (iface=\"br-2d58e5a3c7e2\",filter='icmp and src host \n10.9.0.5', prn=spoof_pkt) \n  This code uses Scapy to sniff ICMP packets from the IP address \n10.9.0.5 on the interface br-2d58e5a3c7e2. When it captures such a \npacket, it first displays the original source and destination IP \naddresses. It then creates a spoofed ICMP Echo Reply by swapping \nthe source and destination IPs, keeping the same Internet Header \nLength, ICMP ID, sequence number, and data payload from the \noriginal packet. \n \n \nwhen the machine was pinged to 1.2.3.4 while running thepython \ncode, the trace shows the ICMP Echo Request sent from the host to \n1.2.3.4, followed almost instantly by an ICMP Echo Reply that \nappears to originate from 1.2.3.4.But is actually a spoofed reply.",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p13_img0.png",
+          "width": 443,
+          "height": 190,
+          "size_bytes": 75957,
+          "possibly_decorative": false
+        },
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p13_img1.png",
+          "width": 1261,
+          "height": 336,
+          "size_bytes": 420835,
+          "possibly_decorative": false
+        }
+      ]
+    },
+    {
+      "page_num": 14,
+      "text": "",
+      "images": [
+        {
+          "path": "pipeline_out\\PES1UG23CS201_CNSassignment1\\PES1UG23CS201_CNSassignment1_p14_img0.png",
+          "width": 1344,
+          "height": 725,
+          "size_bytes": 621888,
+          "possibly_decorative": false
+        }
+      ]
+    }
+  ]
+}
