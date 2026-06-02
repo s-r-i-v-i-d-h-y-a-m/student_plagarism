@@ -48,8 +48,7 @@ def run_ingest(pdf_path: Path, output_dir: Path) -> Path:
     return json_path
 
 
-def run_segment(ingested_json: Path, doc_type: str, tasks_json: Path = None,
-                generate_rubric: bool = False) -> Path:
+def run_segment(ingested_json: Path, doc_type: str, tasks_json: Path = None, generate_rubric: bool = False) -> Path:
     """Run segment.py on an ingested JSON. Returns path to segmented JSON."""
     cmd = [sys.executable, str(Path(__file__).parent / "segment.py"),
            str(ingested_json), "--type", doc_type]
@@ -66,6 +65,26 @@ def run_segment(ingested_json: Path, doc_type: str, tasks_json: Path = None,
     out_path = ingested_json.parent / ingested_json.name.replace("_ingested.json", "_segmented.json")
     if not out_path.exists():
         raise FileNotFoundError(f"Expected segmented JSON not found: {out_path}")
+    return out_path
+
+
+def run_evaluate(student_seg_json: Path, lab_seg_json: Path, rubric_json: Path, output_dir: Path) -> Path:
+    """Run evaluate.py on a segmented student JSON. Returns path to evaluated JSON."""
+    cmd = [sys.executable, str(Path(__file__).parent / "evaluate.py"),
+           "--student-json", str(student_seg_json),
+           "--lab-json",     str(lab_seg_json),
+           "--rubric-json",  str(rubric_json),
+           "--output-dir",   str(output_dir)]
+
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError(f"evaluate.py failed:\n{result.stderr}\n{result.stdout}")
+    print(result.stdout.strip())
+
+    stem = student_seg_json.name.replace("_segmented.json", "")
+    out_path = output_dir / f"{stem}_evaluated.json"
+    if not out_path.exists():
+        raise FileNotFoundError(f"Expected evaluated JSON not found: {out_path}")
     return out_path
 
 
@@ -228,6 +247,38 @@ HTML_HEAD = """<!DOCTYPE html>
   tr:last-child td { border-bottom: none; }
   tr:hover td { background: #1f2235; }
   .ok { color: #44cc88; } .warn { color: #ff8833; } .err { color: #ff4455; }
+
+  /* Evaluation section */
+  .eval-section {
+    margin: 0 20px 20px 20px;
+    border: 1px solid #2d3044; border-radius: 8px; overflow: hidden;
+  }
+  .eval-header {
+    padding: 10px 16px; background: #1a2030;
+    font-size: 0.8rem; font-weight: 600; color: #66aaff;
+    border-bottom: 1px solid #2d3044;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .total-score {
+    margin-left: auto; font-size: 1rem; font-weight: 700; color: #fff;
+  }
+  .eval-task-row {
+    padding: 12px 16px; border-bottom: 1px solid #1e2133;
+    display: grid; grid-template-columns: 100px 1fr 1fr 1fr 100px;
+    gap: 12px; align-items: start; font-size: 0.8rem;
+  }
+  .eval-task-row:last-child { border-bottom: none; }
+  .eval-task-id { font-weight: 700; color: #a0aaff; }
+  .criterion { padding: 6px 8px; border-radius: 4px; background: #111320; }
+  .criterion-label { font-size: 0.65rem; color: #666; margin-bottom: 2px; }
+  .criterion-score { font-weight: 600; margin-bottom: 2px; }
+  .criterion-reason { font-size: 0.72rem; color: #999; }
+  .task-feedback { font-size: 0.72rem; color: #778; font-style: italic; padding: 4px 8px 8px 8px; }
+  .score-high { color: #44cc88; }
+  .score-mid  { color: #ff8833; }
+  .score-low  { color: #ff4455; }
+  .task-mark { font-weight: 700; font-size: 0.95rem; text-align: right; }
+  .not-submitted { color: #555; font-style: italic; font-size: 0.78rem; }
 </style>
 </head>
 <body>
@@ -260,7 +311,7 @@ function showPage(studentId, pageNum) {
 </script>
 """
 
-def build_student_html(student_id: str, idx: int, ingested: dict, segmented: dict = None) -> str:
+def build_student_html(student_id: str, idx: int, ingested: dict, segmented: dict = None, evaluated: dict = None) -> str:
     pages = ingested["pages"]
     total_imgs = ingested["total_images"]
     total_flagged = ingested.get("total_flagged_images", 0)
@@ -274,7 +325,10 @@ def build_student_html(student_id: str, idx: int, ingested: dict, segmented: dic
         n_unmatched = len(segmented.get("unmatched", []))
         stats_str += f" · {n_tasks} tasks mapped"
         if n_unmatched:
-            stats_str += f" · {n_unmatched} unmatched pages"
+            stats_str += f" · {n_unmatched} unmatched"
+    if evaluated:
+        tm = evaluated["total_marks"]
+        stats_str += f" · SCORE: {tm['awarded']}/{tm['max']} ({tm['percentage']}%)"
 
     html = f"""
 <div class="student-block" id="student-{idx}">
@@ -390,22 +444,92 @@ def build_student_html(student_id: str, idx: int, ingested: dict, segmented: dic
 
         html += '</div>'  # seg-section
 
+    # ── Evaluation results ──
+    if evaluated and evaluated.get("tasks"):
+        tm = evaluated["total_marks"]
+        pct_cls = "score-high" if tm["percentage"] >= 70 else ("score-mid" if tm["percentage"] >= 40 else "score-low")
+        html += '<div class="eval-section">'
+        html += f'<div class="eval-header">EVALUATION RESULTS'
+        html += f'<span class="total-score {pct_cls}">{tm["awarded"]}/{tm["max"]} ({tm["percentage"]}%)</span></div>'
+
+        for task in evaluated["tasks"]:
+            tid = task["task_id"]
+            submitted = task["meta"].get("task_submitted", True)
+            awarded = task["awarded_marks"]
+            max_m   = task["max_marks"]
+            mark_cls = "score-high" if awarded >= max_m * 0.7 else ("score-mid" if awarded >= max_m * 0.4 else "score-low")
+
+            html += f'<div class="eval-task-row">'
+            html += f'<div class="eval-task-id">{tid}</div>'
+
+            if not submitted:
+                html += f'<div class="not-submitted" style="grid-column:2/5">Not submitted</div>'
+            else:
+                for key, label in [
+                    ("procedure_correct", "Procedure"),
+                    ("screenshot_valid", "Screenshot"),
+                    ("explanation_quality", "Explanation"),
+                ]:
+                    cs = task["criteria_scores"].get(key, {})
+                    score = cs.get("score", 0.0)
+                    reason = cs.get("reason", "")
+                    s_cls = "score-high" if score >= 0.7 else ("score-mid" if score >= 0.4 else "score-low")
+                    html += f'<div class="criterion">'
+                    html += f'<div class="criterion-label">{label}</div>'
+                    html += f'<div class="criterion-score {s_cls}">{score:.1f}/1.0</div>'
+                    html += f'<div class="criterion-reason">{reason}</div>'
+                    html += '</div>'
+
+            html += f'<div class="task-mark {mark_cls}">{awarded}/{max_m}</div>'
+            html += '</div>'  # eval-task-row
+
+            # Overall feedback notes
+            fb = task.get("feedback", {})
+            notes = " | ".join(filter(None, [fb.get("text_notes",""), fb.get("vision_notes","")]))
+            if notes and submitted:
+                html += f'<div class="task-feedback">{notes}</div>'
+
+        html += '</div>'  # eval-section
+
     html += '</div></div>'  # student-body, student-block
     return html
 
 
 def build_summary_html(results: list) -> str:
+    has_scores = any(r.get("evaluated") for r in results)
     html = '<div class="summary"><h2>Summary</h2><table>'
-    html += '<tr><th>File</th><th>Pages</th><th>Images</th><th>Flagged</th><th>Tasks Mapped</th><th>Unmatched</th><th>Status</th></tr>'
+    headers = ['File', 'Pages', 'Images', 'Flagged', 'Tasks Mapped', 'Unmatched']
+    if has_scores:
+        headers += ['Score', 'Pct']
+    headers += ['Status']
+    html += '<tr>' + ''.join(f'<th>{h}</th>' for h in headers) + '</tr>'
+
     for r in results:
         ing = r["ingested"]
         seg = r.get("segmented")
-        flagged = ing.get("total_flagged_images", 0)
-        n_tasks = len(seg["tasks"]) if seg else "—"
+        ev  = r.get("evaluated")
+        flagged    = ing.get("total_flagged_images", 0)
+        n_tasks    = len(seg["tasks"]) if seg else "—"
         n_unmatched = len(seg.get("unmatched", [])) if seg else "—"
-        status = '<span class="ok">✓ ok</span>' if not r.get("error") else f'<span class="err">✗ {r["error"]}</span>'
-        warn_flag = f'<span class="warn">{flagged}</span>' if flagged else str(flagged)
-        html += f'<tr><td>{ing["source"]}</td><td>{ing["total_pages"]}</td><td>{ing["total_images"]}</td><td>{warn_flag}</td><td>{n_tasks}</td><td>{n_unmatched}</td><td>{status}</td></tr>'
+        status     = '<span class="ok">OK</span>' if not r.get("error") else f'<span class="err">ERR: {r["error"]}</span>'
+        warn_flag  = f'<span class="warn">{flagged}</span>' if flagged else str(flagged)
+
+        html += f'<tr><td>{ing["source"]}</td><td>{ing["total_pages"]}</td>'
+        html += f'<td>{ing["total_images"]}</td><td>{warn_flag}</td>'
+        html += f'<td>{n_tasks}</td><td>{n_unmatched}</td>'
+
+        if has_scores:
+            if ev:
+                awarded = ev["total_marks"]["awarded"]
+                max_m   = ev["total_marks"]["max"]
+                pct     = ev["total_marks"]["percentage"]
+                pct_cls = "ok" if pct >= 70 else ("warn" if pct >= 40 else "err")
+                html += f'<td>{awarded}/{max_m}</td><td><span class="{pct_cls}">{pct}%</span></td>'
+            else:
+                html += '<td>—</td><td>—</td>'
+
+        html += f'<td>{status}</td></tr>'
+
     html += '</table></div>'
     return html
 
@@ -419,6 +543,10 @@ def main():
     parser.add_argument("--lab-manual", help="Path to lab manual PDF (will be ingested + segmented if not already done)")
     parser.add_argument("--tasks-json", help="Path to already-segmented lab tasks JSON (skips lab processing)")
     parser.add_argument("--no-segment", action="store_true", help="Skip segmentation step (ingest only)")
+    parser.add_argument("--skip-existing", action="store_true",
+                        help="Skip segmentation/evaluation if output JSON already exists (saves API tokens on re-runs)")
+    parser.add_argument("--evaluate", action="store_true", help="Run evaluation after segmentation (requires GROQ_API_KEY)")
+    parser.add_argument("--rubric-json", help="Path to rubric.json (required for --evaluate if lab already processed)")
     args = parser.parse_args()
 
     student_dir = Path(args.student_dir)
@@ -438,20 +566,41 @@ def main():
 
     # ── Lab manual processing ──
     tasks_json_path = None
+    lab_seg_path    = None
+    rubric_path     = Path(args.rubric_json) if args.rubric_json else None
+
     if not args.no_segment:
         if args.tasks_json:
             tasks_json_path = Path(args.tasks_json)
+            lab_seg_path    = tasks_json_path
             print(f"Using existing tasks JSON: {tasks_json_path}\n")
+            # look for rubric alongside tasks JSON if not explicitly given
+            if not rubric_path:
+                candidate = tasks_json_path.parent / "rubric.json"
+                if candidate.exists():
+                    rubric_path = candidate
+                    print(f"Found rubric: {rubric_path}\n")
         elif args.lab_manual:
             print("=== Processing lab manual ===")
-            lab_out = out_dir / "lab"
-            lab_ing = run_ingest(Path(args.lab_manual), lab_out)
-            tasks_json_path = run_segment(lab_ing, "lab", generate_rubric=True)
-            print(f"Lab tasks: {tasks_json_path}\n")
+            lab_out      = out_dir / "lab"
+            lab_ing      = run_ingest(Path(args.lab_manual), lab_out)
+            lab_seg_path = lab_out / "lab_manual_segmented.json"
+            rubric_path  = lab_out / "rubric.json"
+            if args.skip_existing and lab_seg_path.exists() and rubric_path.exists():
+                print(f"  [skip] lab segmentation + rubric already exist")
+            else:
+                lab_seg_path = run_segment(lab_ing, "lab", generate_rubric=True)
+            tasks_json_path = lab_seg_path
+            print(f"Lab tasks: {tasks_json_path}")
+            print(f"Rubric:    {rubric_path}\n")
         else:
             print("Warning: --no-segment not set but no --lab-manual or --tasks-json provided.")
             print("Skipping segmentation.\n")
             args.no_segment = True
+
+    if args.evaluate and not rubric_path:
+        print("Error: --evaluate requires --rubric-json or --lab-manual to generate one.", file=sys.stderr)
+        sys.exit(1)
 
     # ── Process each student ──
     results = []
@@ -467,8 +616,21 @@ def main():
             result["ingested_json"] = ing_json
 
             if not args.no_segment:
-                seg_json = run_segment(ing_json, "student", tasks_json_path)
+                seg_json = ing_json.parent / ing_json.name.replace("_ingested.json", "_segmented.json")
+                if args.skip_existing and seg_json.exists():
+                    print(f"  [skip] segmentation already exists: {seg_json.name}")
+                else:
+                    seg_json = run_segment(ing_json, "student", tasks_json_path)
                 result["segmented"] = load_json(seg_json)
+                result["segmented_json"] = seg_json
+
+            if args.evaluate and result.get("segmented_json"):
+                eval_json = student_out / f"{pdf.stem}_evaluated.json"
+                if args.skip_existing and eval_json.exists():
+                    print(f"  [skip] evaluation already exists: {eval_json.name}")
+                else:
+                    eval_json = run_evaluate(result["segmented_json"], lab_seg_path, rubric_path, student_out)
+                result["evaluated"] = load_json(eval_json)
 
             elapsed = time.time() - t0
             print(f"  Done in {elapsed:.1f}s\n")
@@ -492,7 +654,8 @@ def main():
         html += build_student_html(
             r["pdf"].stem, idx,
             r["ingested"],
-            r.get("segmented")
+            r.get("segmented"),
+            r.get("evaluated"),
         )
 
     html += HTML_SCRIPTS + "</body></html>"
