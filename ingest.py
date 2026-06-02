@@ -44,12 +44,12 @@ SMALL_IMAGE_THRESHOLD_BYTES = 2000  # below this, flagged as possibly decorative
 
 
 def extract_page_text(page: fitz.Page) -> str:
-    """Extract text from a page, preserving rough layout."""
+    # Extract text from a page, preserving rough layout
     return page.get_text("text").strip()
 
 
 def extract_page_images(page: fitz.Page, doc: fitz.Document, output_dir: Path, stem: str, page_num: int) -> list:
-    """Extract ALL embedded raster images from a page. Returns list of image metadata."""
+    #Extract ALL embedded raster images from a page, Returns list of image metadata
     images = []
     img_list = page.get_images(full=True)
 
@@ -105,9 +105,11 @@ def ingest_pdf(pdf_path: str, output_dir: str) -> tuple:
     total_flagged = 0
 
     for page in doc:
+        #for terminal tracking
         page_num = page.number + 1  # 1-indexed
         print(f"  Page {page_num}/{len(doc)}...", end=" ", flush=True)
 
+        
         text = extract_page_text(page)
         images = extract_page_images(page, doc, out_dir, stem, page_num)
 
@@ -115,6 +117,7 @@ def ingest_pdf(pdf_path: str, output_dir: str) -> tuple:
         flagged = sum(1 for img in images if img["possibly_decorative"])
         total_flagged += flagged
 
+        #json format to store text+image page wise for each person
         pages.append({
             "page_num": page_num,
             "text": text,
@@ -123,6 +126,7 @@ def ingest_pdf(pdf_path: str, output_dir: str) -> tuple:
 
         print(f"text={len(text)} chars, images={len(images)}" + (f" ({flagged} flagged)" if flagged else ""))
 
+    #final json format
     result = {
         "source": pdf_path.name,
         "total_pages": len(doc),
