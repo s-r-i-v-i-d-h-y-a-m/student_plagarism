@@ -1,0 +1,156 @@
+{
+  "source": "PES1UG23AM203_PoojaAmmalajeri.pdf",
+  "total_marks": {
+    "awarded": 7.35,
+    "max": 10.0,
+    "percentage": 73.5
+  },
+  "tasks": [
+    {
+      "task_id": "1.1A",
+      "max_marks": 1.4,
+      "awarded_marks": 1.4,
+      "criteria_scores": {
+        "procedure_correct": {
+          "score": 1.0,
+          "reason": "Semantic similarity to task description: 0.71 \u2192 calibrated 1.00"
+        },
+        "screenshot_valid": {
+          "score": 1.0,
+          "reason": "The provided screenshots show a successful capture of IP packets using Scapy, with correct terminal output and Wireshark captures displaying ICMP echo requests and replies, including source and destination IP addresses, packet lengths, and TTL values."
+        },
+        "explanation_quality": {
+          "score": 1.0,
+          "reason": "Semantic similarity to expected outputs: 0.67 \u2192 calibrated 1.00"
+        }
+      },
+      "feedback": {
+        "text_notes": "procedure=1.00, explanation=1.00 (cosine similarity scores)",
+        "vision_notes": "The screenshots are clear and well-organized, displaying terminal outputs and Wireshark captures side-by-side, with visible headers and fields that match the expected output for the task."
+      },
+      "meta": {
+        "images_evaluated": 5,
+        "text_length": 1792,
+        "task_submitted": true
+      }
+    },
+    {
+      "task_id": "1.1B",
+      "max_marks": 1.7,
+      "awarded_marks": 1.4,
+      "criteria_scores": {
+        "procedure_correct": {
+          "score": 0.5,
+          "reason": "Semantic similarity to task description: 0.44 \u2192 calibrated 0.50"
+        },
+        "screenshot_valid": {
+          "score": 1.0,
+          "reason": "The screenshot shows a Wireshark capture with ICMP packets, including source and destination IP addresses, packet lengths, and TTL values, matching the expected output for this task."
+        },
+        "explanation_quality": {
+          "score": 1.0,
+          "reason": "Semantic similarity to expected outputs: 0.56 \u2192 calibrated 1.00"
+        }
+      },
+      "feedback": {
+        "text_notes": "procedure=0.50, explanation=1.00 (cosine similarity scores)",
+        "vision_notes": "The screenshots are clear and well-lit, with readable text and visible details in the Wireshark capture and terminal output."
+      },
+      "meta": {
+        "images_evaluated": 4,
+        "text_length": 1842,
+        "task_submitted": true
+      }
+    },
+    {
+      "task_id": "1.2",
+      "max_marks": 2.0,
+      "awarded_marks": 2.0,
+      "criteria_scores": {
+        "procedure_correct": {
+          "score": 1.0,
+          "reason": "Semantic similarity to task description: 0.58 \u2192 calibrated 1.00"
+        },
+        "screenshot_valid": {
+          "score": 1.0,
+          "reason": "The provided screenshots show a terminal output with a sent spoofed ICMP packet and a Wireshark capture with the spoofed ICMP echo request packet, matching the expected output for this task."
+        },
+        "explanation_quality": {
+          "score": 1.0,
+          "reason": "Semantic similarity to expected outputs: 0.59 \u2192 calibrated 1.00"
+        }
+      },
+      "feedback": {
+        "text_notes": "procedure=1.00, explanation=1.00 (cosine similarity scores)",
+        "vision_notes": "The screenshots are clear and well-lit, with readable text and visible details, making it easy to verify their content."
+      },
+      "meta": {
+        "images_evaluated": 5,
+        "text_length": 1373,
+        "task_submitted": true
+      }
+    },
+    {
+      "task_id": "1.3",
+      "max_marks": 2.3,
+      "awarded_marks": 0.8,
+      "criteria_scores": {
+        "procedure_correct": {
+          "score": 0.5,
+          "reason": "Semantic similarity to task description: 0.47 \u2192 calibrated 0.50"
+        },
+        "screenshot_valid": {
+          "score": 0.0,
+          "reason": "The screenshot does not show the expected output for this task, as it only displays a single hop and lacks detailed traceroute results with increasing TTL values and intermediate routers."
+        },
+        "explanation_quality": {
+          "score": 0.5,
+          "reason": "Semantic similarity to expected outputs: 0.53 \u2192 calibrated 0.50"
+        }
+      },
+      "feedback": {
+        "text_notes": "procedure=0.50, explanation=0.50 (cosine similarity scores)",
+        "vision_notes": "The image quality is clear, but the content only shows a basic traceroute output with a single hop, which is not sufficient for the task."
+      },
+      "meta": {
+        "images_evaluated": 1,
+        "text_length": 693,
+        "task_submitted": true
+      }
+    },
+    {
+      "task_id": "1.4",
+      "max_marks": 2.6,
+      "awarded_marks": 1.75,
+      "criteria_scores": {
+        "procedure_correct": {
+          "score": 0.5,
+          "reason": "Semantic similarity to task description: 0.45 \u2192 calibrated 0.50"
+        },
+        "screenshot_valid": {
+          "score": 0.5,
+          "reason": "The screenshot shows a Wireshark capture with ICMP echo request and reply packets, but it does not clearly show the victim machine receiving echo replies from the non-existing IP address 1.2.3.4 or consistent TTL increments."
+        },
+        "explanation_quality": {
+          "score": 1.0,
+          "reason": "Semantic similarity to expected outputs: 0.60 \u2192 calibrated 1.00"
+        }
+      },
+      "feedback": {
+        "text_notes": "procedure=0.50, explanation=1.00 (cosine similarity scores)",
+        "vision_notes": "The image quality is clear, but the content only partially matches the expected output, showing a Wireshark capture with some relevant packets but lacking specific details required for a complete match."
+      },
+      "meta": {
+        "images_evaluated": 1,
+        "text_length": 779,
+        "task_submitted": true
+      }
+    }
+  ],
+  "unmatched_pages": [
+    {
+      "page_num": 8,
+      "reason": "low similarity to all tasks"
+    }
+  ]
+}

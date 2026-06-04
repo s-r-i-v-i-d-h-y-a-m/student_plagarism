@@ -4,38 +4,19 @@
   "tasks": {
     "1.1A": {
       "text_chunks": [
-        "TASK 1.1A: SNIFF IP PACKETS",
-        "\u25cf Used Task1.1A.py on the attacker container with Wireshark monitoring the same network interface (br-*).",
-        "\u25cf Host-A was used to send ping requests to IP 8.8.8.8.",
-        "\u25cf Verified capturing of ICMP echo requests and replies both via terminal and Wireshark.",
-        "\u25cf OBSERVATION: \u25cf Scapy successfully sniffed IP packets when run as root. Output displayed key IP and ICMP fields.",
-        "\u25cf Wireshark capture confirmed packet details matched Scapy's printouts of packet headers."
+        "COMPUTER NETWORK SECURITY  \n LAB 1 - SNIFFING AND SPOOFING  \n  \n  \n\u2022 NAME: SHAMANTH R GOWDA   \n\u2022 SRN: PES1UG23CS537   \n\u2022 SECTION: I   \n\u2022 DATE: 30-10-2025     \nLAB ENVIRONMENT SETUP  \nThe lab setup utilizes three containers on the same LAN (Attacker, Host-A, and HostB). \nAll attacks are performed from the attacker container, while Host-A and Host-B serve \nas user machines. The network interfaces are set up according to lab manual guidelines.  \nTASK 1.1: PACKET SNIFFING WITH SCAPY  \nTASK 1.1A: SNIFF IP PACKETS  \n\u25cf PROCEDURE:  \n\u25cf Used Task1.1A.py on the attacker container with Wireshark monitoring \nthe same network interface (br-*).  \n\u25cf Host-A was used to send ping requests to IP 8.8.8.8.  \n\u25cf Verified capturing of ICMP echo requests and replies both via terminal \nand Wireshark.  \n\u25cf OBSERVATION:  \n\u25cf Scapy successfully sniffed IP packets when run as root. Output displayed \nkey IP and ICMP fields.",
+        "\u25cf Wireshark capture confirmed packet details matched Scapy's printouts of \npacket headers.",
+        "\u25a0 Observed only packets within this subnet captured in both terminal \nand Wireshark.",
+        "Task  \nObjective/Description  \nKey Steps Performed  Main  \nObservation  \n1.1A Sniffer  \nUse Scapy to sniff IP packets \nfrom the attacker container  \nRun Task1.1A.py; ping \nIP from Host-A; \nobserve in Wireshark  \nPackets captured, \nrequire root \nprivilege  \n1.1B Filters  \nApply BPF filters for ICMP, TCP, \nsubnet capture  \nCapture only ICMP \npackets, TCP port 23 \ntraffic, or subnet \npackets using Scapy \nand Wireshark  \nFilters limit \ncapture to \nspecified traffic  \n1.2 Spoofing  Spoof ICMP echo requests with \narbitrary source IPs  \nUse Scapy to send \nrequests. Observe \nwith Wireshark if \nreceiver replies to \nspoofed source IP  \nSpoofed packets \naccepted, reply \npossible  \n1.3  \nTraceroute  \nImplement traceroute using \nScapy, estimate hops to \ndestination  \nIncrement TTL in \nICMP requests, record \nreplies, compare with \nWireshark  \nTTL-based hop \ncount matches \ntheory  \n1.4  \nSniff/Spoof  \nSniff ICMP requests and send \ncrafted echo replies to victim \nfrom non-existent IP  \nAttacker sniffs, then \nsends reply mimicking \nfake host. Victim \nthinks remote host is \nalive  \nVictim receives \nreplies from fake \naddresses",
+        "CONCLUSION  \nThis lab showed how easily packets can be sniffed, filtered, and spoofed in a local \nnetwork using Scapy and Wireshark. It highlights basic security risks and reinforces \nwhy strong controls and monitoring are necessary to keep networks safe"
       ],
       "image_paths": [
-        "PES1UG23CS537_Shamanth_Lab1_p1_img0.png",
+        "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p1_img0.png",
         "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p3_img0.png",
         "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p3_img1.png",
         "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p3_img2.png",
         "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p4_img0.png",
-        "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p4_img1.png"
-      ]
-    },
-    "1.1B-ICMP": {
-      "text_chunks": [
-        "\u25cf ICMP Filter: \u25cf Used Task1.1B-ICMP.py to restrict sniffing to ICMP packets.",
-        "\u25cf Sent pings to 8.8.8.8, and observed only ICMP packets captured."
-      ],
-      "image_paths": [
-        "PES1UG23CS537_Shamanth_Lab1_p5_img0.png",
-        "PES1UG23CS537_Shamanth_Lab1_p5_img1.png"
-      ]
-    },
-    "1.1B-TCP": {
-      "text_chunks": [
-        "\u25cf TCP Filter: \u25cf Used Task1.1B-TCP.py to capture TCP packets from a specific IP to destination port 23 (Telnet).",
-        "\u25a0 Executed Telnet from Host-A and observed TCP SYN/ACK packets captured."
-      ],
-      "image_paths": [
+        "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p4_img1.png",
         "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p7_img0.png",
         "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p7_img1.png",
         "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p7_img2.png",
@@ -44,79 +25,59 @@
         "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p8_img2.png",
         "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p9_img0.png",
         "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p9_img1.png"
-      ]
+      ],
+      "procedure_score": 0.7037,
+      "explanation_score": 0.7235
     },
-    "1.1B-Subnet": {
+    "1.1B": {
       "text_chunks": [
-        "\u25cf Subnet Filter: \u25a0 Used Task1.1B-Subnet.py to filter traffic from/to subnet 192.168.254.0/24.",
-        "\u25a0 Observed only packets within this subnet captured in both terminal and Wireshark."
+        "TASK 1.1B: APPLYING PACKET FILTERS  \n\u25cf ICMP Filter:  \n\u25cf Used Task1.1B-ICMP.py to restrict sniffing to ICMP packets.  \n\u25cf Sent pings to 8.8.8.8, and observed only ICMP packets captured.  \n\u25cf TCP Filter:  \n\u25cf Used Task1.1B-TCP.py to capture TCP packets from a specific IP to \ndestination port 23 (Telnet).  \n\u25a0 Executed Telnet from Host-A and observed TCP SYN/ACK packets \ncaptured.  \n\u25cf Subnet Filter:  \n\u25a0 Used Task1.1B-Subnet.py to filter traffic from/to subnet \n192.168.254.0/24."
       ],
       "image_paths": [
-        "PES1UG23CS537_Shamanth_Lab1_p5_img0.png",
-        "PES1UG23CS537_Shamanth_Lab1_p5_img1.png"
-      ]
+        "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p5_img0.png",
+        "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p5_img1.png"
+      ],
+      "procedure_score": 0.5854,
+      "explanation_score": 0.5999
     },
     "1.2": {
       "text_chunks": [
-        "TASK 1.2: PACKET SPOOFING PROCEDURE: \u25cf Used Scapy to send ICMP echo request packets with spoofed source IPs.",
-        "\u25cf Run Python script to craft and send packets, then analyzed network with Wireshark.",
-        "OBSERVATION: \u25cf Packets with manually set source and destination IPs were transmitted. ICMP echo requests appeared to originate from arbitrary IPs (e.g., 10.9.0.1 or 10.9.0.11), and receivers occasionally replied to the spoofed address.",
-        "\u25cf Wireshark captured the spoofed packets and the replies, confirming the attack.",
-        "1.2 Spoofing  Spoof ICMP echo requests with arbitrary source IPs"
+        "TASK 1.2: PACKET SPOOFING PROCEDURE:  \n\u25cf Used Scapy to send ICMP echo request packets with spoofed source IPs.  \n\u25cf Run Python script to craft and send packets, then analyzed network with \nWireshark.  \nOBSERVATION:  \n\u25cf Packets with manually set source and destination IPs were transmitted. ICMP \necho requests appeared to originate from arbitrary IPs (e.g., 10.9.0.1 or \n10.9.0.11), and receivers occasionally replied to the spoofed address.  \n\u25cf Wireshark captured the spoofed packets and the replies, confirming the attack."
       ],
       "image_paths": [
-        "PES1UG23CS537_Shamanth_Lab1_p10_img0.png",
-        "PES1UG23CS537_Shamanth_Lab1_p10_img1.png",
+        "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p10_img0.png",
+        "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p10_img1.png",
         "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p11_img0.png",
         "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p11_img1.png"
-      ]
+      ],
+      "procedure_score": 0.7095,
+      "explanation_score": 0.7763
     },
     "1.3": {
       "text_chunks": [
-        "TASK 1.3: TRACEROUTE IMPLEMENTATION \u25cf PROCEDURE: \u25cf Used Task1.3.py to implement traceroute using Scapy.",
-        "\u25cf Input IP 10.9.0.6 and observed TTL-based ICMP replies and route tracking.",
-        "\u25cf OBSERVATION: \u25cf The traceroute script incremented TTL and used ICMP echo requests to count hops. Only one hop (direct communication) was recorded for local addresses.",
-        "\u25cf The result matched standard traceroutes tools and Wireshark packet sequencing.",
-        "1.3 Traceroute Implement traceroute using Scapy, estimate hops to destination"
+        "TASK 1.3: TRACEROUTE IMPLEMENTATION  \n  \n\u25cf PROCEDURE:  \n\u25cf Used Task1.3.py to implement traceroute using Scapy.  \n\u25cf Input IP 10.9.0.6 and observed TTL-based ICMP replies and route tracking.  \n  \n\u25cf OBSERVATION:  \n\u25cf The traceroute script incremented TTL and used ICMP echo requests to \ncount hops. Only one hop (direct communication) was recorded for local \naddresses.  \n\u25cf The result matched standard traceroutes tools and Wireshark packet \nsequencing."
       ],
       "image_paths": [
-        "PES1UG23CS537_Shamanth_Lab1_p12_img0.png",
-        "PES1UG23CS537_Shamanth_Lab1_p12_img1.png"
-      ]
+        "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p12_img0.png",
+        "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p12_img1.png"
+      ],
+      "procedure_score": 0.625,
+      "explanation_score": 0.7395
     },
     "1.4": {
       "text_chunks": [
-        "TASK 1.4: SNIFFING AND THEN SPOOFING \u25cf PROCEDURE: \u25cf Host-A pings a non-existent IP (1.2.3.4).",
-        "\u25cf Attacker sniffs these requests and for each, creates a crafted ICMP echo reply mimicking a response from 1.2.3.4, effectively making Host-A think the remote host is alive.",
-        "\u25cf OBSERVATION: \u25cf Sniffed packets are used to automatically craft echo replies with swapped source and destination, and correct payload/IDs.",
-        "\u25cf Wireshark and command-line results show successful spoofing, with Host-A receiving replies from the fake IP",
-        "1.4 Sniff/Spoof Sniff ICMP requests and send crafted echo replies to victim from non-existent IP"
+        "TASK 1.4: SNIFFING AND THEN SPOOFING  \n  \n\u25cf PROCEDURE:  \n\u25cf Host-A pings a non-existent IP (1.2.3.4).  \n\u25cf Attacker sniffs these requests and for each, creates a crafted ICMP echo \nreply mimicking a response from 1.2.3.4, effectively making Host-A think \nthe remote host is alive.  \n\u25cf OBSERVATION:  \n\u25cf Sniffed packets are used to automatically craft echo replies with swapped \nsource and destination, and correct payload/IDs.  \n\u25cf Wireshark and command-line results show successful spoofing, with Host-\nA receiving replies from the fake IP"
       ],
       "image_paths": [
-        "PES1UG23CS537_Shamanth_Lab1_p13_img0.png",
-        "PES1UG23CS537_Shamanth_Lab1_p13_img1.png",
+        "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p13_img0.png",
+        "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p13_img1.png",
         "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p14_img0.png",
         "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p14_img1.png",
         "pipeline_out\\PES1UG23CS537_Shamanth_Lab1\\PES1UG23CS537_Shamanth_Lab1_p14_img2.png"
-      ]
+      ],
+      "procedure_score": 0.6461,
+      "explanation_score": 0.768
     }
   },
-  "unmatched": [
-    {
-      "page_num": 1,
-      "reason": "Cover page"
-    },
-    {
-      "page_num": 6,
-      "reason": "No relevant text"
-    },
-    {
-      "page_num": 15,
-      "reason": "Summary/Overview"
-    },
-    {
-      "page_num": 16,
-      "reason": "Conclusion"
-    }
-  ]
+  "unmatched": []
 }

@@ -1,68 +1,50 @@
 {
+  "total_marks": 10.0,
   "rubric": {
     "1.1A": {
-      "marks": 1.25,
-      "rationale": "This task is allocated 8 marks as it introduces students to the basics of packet sniffing using Scapy, requiring them to capture and explain IP packets. The task is relatively straightforward and has two expected outputs, making it a foundation for more complex tasks.",
+      "marks": 1.4,
+      "rationale": "Task 1/5: weighted by 1 expected output(s) and position in lab (later tasks are more complex).",
       "criteria": [
-        "The screenshot clearly shows captured IP packets and the explanation provides insightful observations about the packet capture process.",
-        "The screenshot shows some captured IP packets, but the explanation lacks depth or is partially incorrect.",
-        "The submission is missing either the screenshot or the explanation, or both are completely incorrect."
+        "High semantic similarity to expected task content with clear evidence (similarity \u2265 0.7)",
+        "Partial coverage of task content (similarity 0.4\u20130.7)",
+        "Missing or incorrect submission (similarity < 0.4)"
       ]
     },
-    "1.1B-ICMP": {
-      "marks": 0.94,
-      "rationale": "This task is allocated 6 marks as it builds on the foundational knowledge of packet sniffing by focusing on ICMP packets, requiring students to demonstrate understanding of a specific protocol. The task is relatively simple and has two expected outputs.",
+    "1.1B": {
+      "marks": 1.7,
+      "rationale": "Task 2/5: weighted by 1 expected output(s) and position in lab (later tasks are more complex).",
       "criteria": [
-        "The screenshot clearly shows captured ICMP packets and the explanation provides accurate observations about ICMP packet characteristics.",
-        "The screenshot shows some captured ICMP packets, but the explanation is partially incorrect or lacks detail.",
-        "The submission is missing either the screenshot or the explanation, or both are completely incorrect."
-      ]
-    },
-    "1.1B-TCP": {
-      "marks": 0.94,
-      "rationale": "Similar to the ICMP task, this task is allocated 6 marks as it focuses on TCP packets, requiring students to demonstrate protocol-specific knowledge. The simplicity and expected outputs justify the mark allocation.",
-      "criteria": [
-        "The screenshot clearly shows captured TCP packets and the explanation provides insightful observations about TCP packet characteristics.",
-        "The screenshot shows some captured TCP packets, but the explanation lacks depth or is partially incorrect.",
-        "The submission is missing either the screenshot or the explanation, or both are completely incorrect."
-      ]
-    },
-    "1.1B-Subnet": {
-      "marks": 1.09,
-      "rationale": "This task is allocated 7 marks as it introduces an additional layer of complexity by requiring students to capture packets from a specific subnet, demonstrating more advanced filtering capabilities. The task requires precise understanding and execution.",
-      "criteria": [
-        "The screenshot clearly shows captured packets from the specified subnet and the explanation provides accurate observations about subnet-specific traffic.",
-        "The screenshot shows some captured packets, but they are not all from the specified subnet, or the explanation is partially incorrect.",
-        "The submission is missing either the screenshot or the explanation, or both are completely incorrect."
+        "High semantic similarity to expected task content with clear evidence (similarity \u2265 0.7)",
+        "Partial coverage of task content (similarity 0.4\u20130.7)",
+        "Missing or incorrect submission (similarity < 0.4)"
       ]
     },
     "1.2": {
-      "marks": 1.56,
-      "rationale": "This task is allocated 10 marks as it involves a more complex concept of spoofing IP packets, which is critical to understanding network security vulnerabilities. The task requires students to demonstrate a good understanding of packet manipulation.",
+      "marks": 2.0,
+      "rationale": "Task 3/5: weighted by 1 expected output(s) and position in lab (later tasks are more complex).",
       "criteria": [
-        "The screenshot clearly shows spoofed packets with an arbitrary source IP address, and the explanation provides insightful observations about the spoofing process.",
-        "The screenshot shows some attempt at spoofing, but either the packets are not correctly spoofed or the explanation lacks detail.",
-        "The submission is missing either the screenshot or the explanation, or both are completely incorrect."
+        "High semantic similarity to expected task content with clear evidence (similarity \u2265 0.7)",
+        "Partial coverage of task content (similarity 0.4\u20130.7)",
+        "Missing or incorrect submission (similarity < 0.4)"
       ]
     },
     "1.3": {
-      "marks": 1.88,
-      "rationale": "This task is allocated 12 marks as it requires students to implement a simple traceroute tool, which involves more complex scripting and understanding of how traceroute works. The task is crucial for understanding network path discovery.",
+      "marks": 2.3,
+      "rationale": "Task 4/5: weighted by 1 expected output(s) and position in lab (later tasks are more complex).",
       "criteria": [
-        "The screenshot clearly shows the traceroute output, and the explanation provides a detailed understanding of how the traceroute tool was implemented and its observations.",
-        "The screenshot shows a partial traceroute output, but the explanation lacks depth or the implementation has significant errors.",
-        "The submission is missing either the screenshot or the explanation, or both are completely incorrect."
+        "High semantic similarity to expected task content with clear evidence (similarity \u2265 0.7)",
+        "Partial coverage of task content (similarity 0.4\u20130.7)",
+        "Missing or incorrect submission (similarity < 0.4)"
       ]
     },
     "1.4": {
-      "marks": 2.34,
-      "rationale": "This task is allocated 15 marks as it combines packet sniffing and spoofing to simulate a response from a non-existing IP address, requiring advanced understanding of network security concepts and Scapy capabilities. The task is complex and critical to the core learning objectives.",
+      "marks": 2.6,
+      "rationale": "Task 5/5: weighted by 1 expected output(s) and position in lab (later tasks are more complex).",
       "criteria": [
-        "The screenshot clearly shows spoofed response packets, and the explanation provides a thorough understanding of the simulation process and its implications.",
-        "The screenshot shows some attempt at simulating a response, but either the packets are not correctly spoofed or the explanation lacks depth or is partially incorrect.",
-        "The submission is missing either the screenshot or the explanation, or both are completely incorrect."
+        "High semantic similarity to expected task content with clear evidence (similarity \u2265 0.7)",
+        "Partial coverage of task content (similarity 0.4\u20130.7)",
+        "Missing or incorrect submission (similarity < 0.4)"
       ]
     }
-  },
-  "total_marks": 10.0
+  }
 }

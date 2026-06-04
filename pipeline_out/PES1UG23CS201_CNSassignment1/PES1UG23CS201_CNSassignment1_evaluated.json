@@ -1,0 +1,151 @@
+{
+  "source": "PES1UG23CS201_CNSassignment1.pdf",
+  "total_marks": {
+    "awarded": 4.15,
+    "max": 10.0,
+    "percentage": 41.5
+  },
+  "tasks": [
+    {
+      "task_id": "1.1A",
+      "max_marks": 1.4,
+      "awarded_marks": 1.4,
+      "criteria_scores": {
+        "procedure_correct": {
+          "score": 1.0,
+          "reason": "Semantic similarity to task description: 0.73 \u2192 calibrated 1.00"
+        },
+        "screenshot_valid": {
+          "score": 1.0,
+          "reason": "The screenshots provided show a correct Wireshark capture of ICMP echo requests and replies, with visible headers and fields matching the terminal output, demonstrating successful packet sniffing using Scapy."
+        },
+        "explanation_quality": {
+          "score": 1.0,
+          "reason": "Semantic similarity to expected outputs: 0.72 \u2192 calibrated 1.00"
+        }
+      },
+      "feedback": {
+        "text_notes": "procedure=1.00, explanation=1.00 (cosine similarity scores)",
+        "vision_notes": "The screenshots are clear and well-lit, with high-quality content that allows for easy interpretation of the packet captures and terminal outputs."
+      },
+      "meta": {
+        "images_evaluated": 5,
+        "text_length": 5134,
+        "task_submitted": true
+      }
+    },
+    {
+      "task_id": "1.1B",
+      "max_marks": 1.7,
+      "awarded_marks": 1.1,
+      "criteria_scores": {
+        "procedure_correct": {
+          "score": 0.5,
+          "reason": "Semantic similarity to task description: 0.43 \u2192 calibrated 0.50"
+        },
+        "screenshot_valid": {
+          "score": 1.0,
+          "reason": "The screenshot shows a terminal output with captured ICMP packets, including source and destination IP addresses (10.9.0.5 and 8.8.8.8), packet lengths (84), and TTL values (64), which matches the expected output for this task."
+        },
+        "explanation_quality": {
+          "score": 0.5,
+          "reason": "Semantic similarity to expected outputs: 0.54 \u2192 calibrated 0.50"
+        }
+      },
+      "feedback": {
+        "text_notes": "procedure=0.50, explanation=0.50 (cosine similarity scores)",
+        "vision_notes": "The image quality is clear, and the content is well-organized, making it easy to read and verify the information."
+      },
+      "meta": {
+        "images_evaluated": 4,
+        "text_length": 1535,
+        "task_submitted": true
+      }
+    },
+    {
+      "task_id": "1.2",
+      "max_marks": 2.0,
+      "awarded_marks": 1.65,
+      "criteria_scores": {
+        "procedure_correct": {
+          "score": 0.5,
+          "reason": "Semantic similarity to task description: 0.53 \u2192 calibrated 0.50"
+        },
+        "screenshot_valid": {
+          "score": 1.0,
+          "reason": "The screenshot shows a terminal output with a sent spoofed ICMP packet, including the IP and ICMP headers with specified source and destination IP addresses (10.9.0.1 and 10.9.0.5), matching the expected output for this task."
+        },
+        "explanation_quality": {
+          "score": 1.0,
+          "reason": "Semantic similarity to expected outputs: 0.59 \u2192 calibrated 1.00"
+        }
+      },
+      "feedback": {
+        "text_notes": "procedure=0.50, explanation=1.00 (cosine similarity scores)",
+        "vision_notes": "The image is clear and well-lit, with readable text and proper formatting, making it easy to verify the contents."
+      },
+      "meta": {
+        "images_evaluated": 1,
+        "text_length": 752,
+        "task_submitted": true
+      }
+    },
+    {
+      "task_id": "1.3",
+      "max_marks": 2.3,
+      "awarded_marks": 0.0,
+      "criteria_scores": {
+        "procedure_correct": {
+          "score": 0.0,
+          "reason": "Task not submitted"
+        },
+        "screenshot_valid": {
+          "score": 0.0,
+          "reason": "Task not submitted"
+        },
+        "explanation_quality": {
+          "score": 0.0,
+          "reason": "Task not submitted"
+        }
+      },
+      "feedback": {
+        "text_notes": "Task not found in submission",
+        "vision_notes": ""
+      },
+      "meta": {
+        "images_evaluated": 0,
+        "text_length": 0,
+        "task_submitted": false
+      }
+    },
+    {
+      "task_id": "1.4",
+      "max_marks": 2.6,
+      "awarded_marks": 0.0,
+      "criteria_scores": {
+        "procedure_correct": {
+          "score": 0.0,
+          "reason": "Task not submitted"
+        },
+        "screenshot_valid": {
+          "score": 0.0,
+          "reason": "Task not submitted"
+        },
+        "explanation_quality": {
+          "score": 0.0,
+          "reason": "Task not submitted"
+        }
+      },
+      "feedback": {
+        "text_notes": "Task not found in submission",
+        "vision_notes": ""
+      },
+      "meta": {
+        "images_evaluated": 0,
+        "text_length": 0,
+        "task_submitted": false
+      }
+    }
+  ],
+  "unmatched_pages": []
+}

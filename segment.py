@@ -26,6 +26,7 @@ import argparse
 import json
 import re
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -152,7 +153,7 @@ def extract_lab_tasks_regex(ingested):
         tasks[tid] = {
             "description": task_desc.get(tid, f"Task {tid}"),
             "expected_outputs": outputs[:4] if outputs else ["screenshot of output", "explanation of observation"],
-            "text": body[:600],
+            "text": body[:3000],
         }
 
     print(f"  Tasks found via regex: {task_order}")
@@ -209,6 +210,70 @@ def generate_rubric_local(lab_result):
         print(f"    {tid}: {r['marks']} marks — {r['rationale'][:70]}")
 
     return {"total_marks": TOTAL_MARKS, "rubric": rubric}
+
+
+# ── Lab output enrichment via Groq ────────────────────────────────────────────
+
+ENRICH_PROMPT = """You are a university lab instructor reviewing a Computer Network Security lab task.
+
+Task ID: {task_id}
+Task description: {description}
+Lab manual text for this task:
+{text}
+
+Your job: write a 2–3 sentence description of what a CORRECT student submission should demonstrate in terms of observable results. Focus only on:
+- What the terminal output should show (values, formats, TTL increments, packet fields, etc.)
+- What Wireshark captures should contain (packet types, headers, fields visible)
+- What insight the student's written explanation should convey
+
+Do NOT include setup steps, commands to run, or instructions. Only describe what correct output looks like.
+Return plain prose only — no bullet points, no headers."""
+
+ENRICH_MODEL   = "llama-3.3-70b-versatile"
+ENRICH_DELAY   = 1.5  # seconds between calls (Groq free tier)
+
+
+def enrich_expected_outputs(lab_result: dict) -> dict:
+    """Replace procedural bullet-points in expected_outputs with synthesized
+    descriptions of what correct student output should look like.
+    Requires GROQ_API_KEY in environment.
+    """
+    try:
+        from groq import Groq
+    except ImportError:
+        print("  [warn] groq package not installed — skipping output enrichment", file=sys.stderr)
+        return lab_result
+
+    try:
+        client = Groq()
+    except Exception as e:
+        print(f"  [warn] Could not init Groq client ({e}) — skipping enrichment", file=sys.stderr)
+        return lab_result
+
+    tasks = lab_result["tasks"]
+    print(f"  Enriching expected_outputs for {len(tasks)} tasks via Groq...")
+
+    for tid, task in tasks.items():
+        prompt = ENRICH_PROMPT.format(
+            task_id=tid,
+            description=task.get("description", ""),
+            text=task.get("text", "")[:3000],
+        )
+        try:
+            resp = client.chat.completions.create(
+                model=ENRICH_MODEL,
+                max_tokens=256,
+                temperature=0.2,
+                messages=[{"role": "user", "content": prompt}],
+            )
+            enriched = resp.choices[0].message.content.strip()
+            task["expected_outputs"] = [enriched]
+            print(f"    {tid}: enriched ({len(enriched)} chars)")
+            time.sleep(ENRICH_DELAY)
+        except Exception as e:
+            print(f"    [warn] enrichment failed for {tid}: {e}", file=sys.stderr)
+
+    return lab_result
 
 
 # ── Student: sentence-transformer segmentation + scoring ─────────────────────
@@ -332,6 +397,8 @@ if __name__ == "__main__":
     parser.add_argument("--tasks-json", help="Path to lab_segmented.json (required for --type student)")
     parser.add_argument("--generate-rubric", action="store_true",
                         help="After --type lab: generate a local heuristic rubric")
+    parser.add_argument("--enrich-outputs", action="store_true",
+                        help="After --type lab: call Groq to synthesize proper expected_outputs descriptions")
     args = parser.parse_args()
 
     ingested_path = Path(args.ingested_json)
@@ -340,6 +407,8 @@ if __name__ == "__main__":
 
     if args.type == "lab":
         result = extract_lab_tasks_regex(ingested)
+        if args.enrich_outputs:
+            result = enrich_expected_outputs(result)
     else:
         if not args.tasks_json:
             print("Error: --tasks-json is required for --type student", file=sys.stderr)

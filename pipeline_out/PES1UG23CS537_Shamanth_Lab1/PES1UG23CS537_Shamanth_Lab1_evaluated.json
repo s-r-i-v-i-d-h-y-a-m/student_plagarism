@@ -1,0 +1,151 @@
+{
+  "source": "PES1UG23CS537_Shamanth_Lab1.pdf",
+  "total_marks": {
+    "awarded": 9.23,
+    "max": 10.0,
+    "percentage": 92.3
+  },
+  "tasks": [
+    {
+      "task_id": "1.1A",
+      "max_marks": 1.4,
+      "awarded_marks": 1.4,
+      "criteria_scores": {
+        "procedure_correct": {
+          "score": 1.0,
+          "reason": "Semantic similarity to task description: 0.70 \u2192 calibrated 1.00"
+        },
+        "screenshot_valid": {
+          "score": 1.0,
+          "reason": "The screenshot shows a successful capture of IP packets using Scapy, with clear terminal output displaying packet fields such as source and destination IP addresses, packet lengths, and TTL values."
+        },
+        "explanation_quality": {
+          "score": 1.0,
+          "reason": "Semantic similarity to expected outputs: 0.72 \u2192 calibrated 1.00"
+        }
+      },
+      "feedback": {
+        "text_notes": "procedure=1.00, explanation=1.00 (cosine similarity scores)",
+        "vision_notes": "The image quality is clear, and the content directly relates to the task of sniffing IP packets using Scapy, showing relevant packet information."
+      },
+      "meta": {
+        "images_evaluated": 1,
+        "text_length": 2458,
+        "task_submitted": true
+      }
+    },
+    {
+      "task_id": "1.1B",
+      "max_marks": 1.7,
+      "awarded_marks": 1.44,
+      "criteria_scores": {
+        "procedure_correct": {
+          "score": 1.0,
+          "reason": "Semantic similarity to task description: 0.59 \u2192 calibrated 1.00"
+        },
+        "screenshot_valid": {
+          "score": 0.5,
+          "reason": "The screenshot shows terminal output with ping statistics and ICMP packets, but it does not display Wireshark captures or TCP packets with specific source IP addresses and destination port numbers as expected."
+        },
+        "explanation_quality": {
+          "score": 1.0,
+          "reason": "Semantic similarity to expected outputs: 0.60 \u2192 calibrated 1.00"
+        }
+      },
+      "feedback": {
+        "text_notes": "procedure=1.00, explanation=1.00 (cosine similarity scores)",
+        "vision_notes": "The image quality is clear, but the content only partially matches the expected output, showing ICMP packets but lacking Wireshark captures and TCP packet details."
+      },
+      "meta": {
+        "images_evaluated": 2,
+        "text_length": 475,
+        "task_submitted": true
+      }
+    },
+    {
+      "task_id": "1.2",
+      "max_marks": 2.0,
+      "awarded_marks": 2.0,
+      "criteria_scores": {
+        "procedure_correct": {
+          "score": 1.0,
+          "reason": "Semantic similarity to task description: 0.71 \u2192 calibrated 1.00"
+        },
+        "screenshot_valid": {
+          "score": 1.0,
+          "reason": "The screenshots provided show the correct terminal output for sending a spoofed ICMP packet and the corresponding Wireshark capture, demonstrating successful packet spoofing."
+        },
+        "explanation_quality": {
+          "score": 1.0,
+          "reason": "Semantic similarity to expected outputs: 0.78 \u2192 calibrated 1.00"
+        }
+      },
+      "feedback": {
+        "text_notes": "procedure=1.00, explanation=1.00 (cosine similarity scores)",
+        "vision_notes": "The screenshots are clear and well-lit, with readable text and visible details, making it easy to verify their content."
+      },
+      "meta": {
+        "images_evaluated": 4,
+        "text_length": 523,
+        "task_submitted": true
+      }
+    },
+    {
+      "task_id": "1.3",
+      "max_marks": 2.3,
+      "awarded_marks": 1.95,
+      "criteria_scores": {
+        "procedure_correct": {
+          "score": 1.0,
+          "reason": "Semantic similarity to task description: 0.62 \u2192 calibrated 1.00"
+        },
+        "screenshot_valid": {
+          "score": 0.5,
+          "reason": "The student's submission includes two screenshots, one showing a terminal output with spoofed ICMP packet details and another showing a Wireshark capture of ICMP echo request and reply packets, but it does not clearly display a traceroute output with increasing TTL values and the number of hops to reach the destination."
+        },
+        "explanation_quality": {
+          "score": 1.0,
+          "reason": "Semantic similarity to expected outputs: 0.74 \u2192 calibrated 1.00"
+        }
+      },
+      "feedback": {
+        "text_notes": "procedure=1.00, explanation=1.00 (cosine similarity scores)",
+        "vision_notes": "The image quality is clear, but the content seems incomplete as it lacks a direct traceroute output and detailed analysis of network path and routing decisions."
+      },
+      "meta": {
+        "images_evaluated": 2,
+        "text_length": 449,
+        "task_submitted": true
+      }
+    },
+    {
+      "task_id": "1.4",
+      "max_marks": 2.6,
+      "awarded_marks": 2.44,
+      "criteria_scores": {
+        "procedure_correct": {
+          "score": 1.0,
+          "reason": "Semantic similarity to task description: 0.65 \u2192 calibrated 1.00"
+        },
+        "screenshot_valid": {
+          "score": 0.8,
+          "reason": "The screenshots show terminal output with spoofed packets and Wireshark captures with ICMP echo request and reply packets, but some details like TTL increments and correct packet modifications are not clearly visible or missing."
+        },
+        "explanation_quality": {
+          "score": 1.0,
+          "reason": "Semantic similarity to expected outputs: 0.77 \u2192 calibrated 1.00"
+        }
+      },
+      "feedback": {
+        "text_notes": "procedure=1.00, explanation=1.00 (cosine similarity scores)",
+        "vision_notes": "The screenshots appear to be clear and legible, but some may be cut off or not fully visible."
+      },
+      "meta": {
+        "images_evaluated": 5,
+        "text_length": 536,
+        "task_submitted": true
+      }
+    }
+  ],
+  "unmatched_pages": []
+}

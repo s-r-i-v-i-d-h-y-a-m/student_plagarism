@@ -194,6 +194,23 @@ def parse_json_response(raw: str) -> dict:
     return json.loads(clean)
 
 
+# ── Score calibration ─────────────────────────────────────────────────────────
+
+def _calibrate(sim: float) -> float:
+    """Map raw cosine similarity to a grading score.
+    Accounts for the structural ceiling of similarity models — a good answer
+    rarely scores above 0.75 against a reference using different phrasing.
+      >= 0.55  → full credit (1.0)
+      >= 0.35  → partial credit (0.5)
+       < 0.35  → insufficient (0.0)
+    """
+    if sim >= 0.55:
+        return 1.0
+    elif sim >= 0.35:
+        return 0.5
+    return 0.0
+
+
 # ── Per-task evaluation ───────────────────────────────────────────────────────
 
 def evaluate_task(
@@ -215,36 +232,21 @@ def evaluate_task(
     description = lab_task.get("description", "")
     expected    = lab_task.get("expected_outputs", [])
 
-    # Combine student text chunks
     text_chunks = student_task.get("text_chunks", [])
-    student_text = "\n\n".join(text_chunks) if text_chunks else "(no text submitted for this task)"
-
-    # Resolve image paths — segmented JSON may store filenames or full paths
     raw_image_paths = student_task.get("image_paths", [])
 
-    # ── Text evaluation (criteria 1 + 3) ──
-    text_prompt = TEXT_EVAL_PROMPT.format(
-        task_id=task_id,
-        task_description=description,
-        expected_outputs=json.dumps(expected),
-        max_marks=max_marks,
-        criteria="\n".join(f"- {c}" for c in criteria),
-        student_text=student_text,
-    )
+    # ── Text scores: read directly from segmented JSON (computed by segment.py) ──
+    # procedure_score  = semantic similarity vs task description
+    # explanation_score = semantic similarity vs expected outputs
+    # Both are 0.0–1.0; no API call needed.
+    raw_c1 = float(student_task.get("procedure_score", 0.0))
+    raw_c3 = float(student_task.get("explanation_score", 0.0))
+    c1 = _calibrate(raw_c1)
+    c3 = _calibrate(raw_c3)
+    proc_reason = f"Semantic similarity to task description: {raw_c1:.2f} → calibrated {c1:.2f}"
+    expl_reason = f"Semantic similarity to expected outputs: {raw_c3:.2f} → calibrated {c3:.2f}"
 
-    try:
-        text_raw = call_text_model(client, text_prompt, debug=debug)
-        time.sleep(CALL_DELAY_SECONDS)
-        text_result = parse_json_response(text_raw)
-    except Exception as e:
-        print(f"\n  [error] text eval failed for {task_id}: {e}", file=sys.stderr)
-        text_result = {
-            "procedure_correct": {"score": 0.0, "reason": f"Eval error: {e}"},
-            "explanation_quality": {"score": 0.0, "reason": f"Eval error: {e}"},
-            "text_notes": "Evaluation failed"
-        }
-
-    # ── Vision evaluation (criterion 2) ──
+    # ── Vision evaluation (criterion 2) — API call ──
     if raw_image_paths:
         vision_prompt = VISION_EVAL_PROMPT.format(
             task_id=task_id,
@@ -265,34 +267,28 @@ def evaluate_task(
     else:
         vision_result = NO_SCREENSHOT_RESULT
 
-    # ── Compute final mark ──
-    # Weighted: screenshot 40%, procedure 30%, explanation 30%
-    # Fall back to "code_correct" in case LLM returns the old key name
-    proc = text_result.get("procedure_correct") or text_result.get("code_correct") or {}
-    c1 = proc.get("score", 0.0)
-    if not text_result.get("procedure_correct") and debug:
-        print(f"  [warn] procedure_correct missing from text_result keys: {list(text_result.keys())}")
     c2 = vision_result.get("screenshot_valid", {}).get("score", 0.0)
-    c3 = text_result.get("explanation_quality", {}).get("score", 0.0)
 
-    awarded = round(max_marks * (0.30 * c1 + 0.40 * c2 + 0.30 * c3), 2)
+    # ── Compute final mark ──
+    # Weighted: procedure 35%, explanation 35%, screenshot 30%
+    awarded = round(max_marks * (0.35 * c1 + 0.35 * c3 + 0.30 * c2), 2)
 
     result = {
         "task_id": task_id,
         "max_marks": max_marks,
         "awarded_marks": awarded,
         "criteria_scores": {
-            "procedure_correct":   {"score": c1, "reason": proc.get("reason", "")},
+            "procedure_correct":   {"score": c1, "reason": proc_reason},
             "screenshot_valid":    {"score": c2, "reason": vision_result.get("screenshot_valid", {}).get("reason", "")},
-            "explanation_quality": {"score": c3, "reason": text_result.get("explanation_quality", {}).get("reason", "")},
+            "explanation_quality": {"score": c3, "reason": expl_reason},
         },
         "feedback": {
-            "text_notes":   text_result.get("text_notes", ""),
+            "text_notes":   f"procedure={c1:.2f}, explanation={c3:.2f} (cosine similarity scores)",
             "vision_notes": vision_result.get("vision_notes", ""),
         },
         "meta": {
             "images_evaluated": vision_result.get("screenshots_found", 0),
-            "text_length": len(student_text),
+            "text_length": sum(len(c) for c in text_chunks),
             "task_submitted": bool(text_chunks or raw_image_paths),
         }
     }
