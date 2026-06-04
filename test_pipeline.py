@@ -274,6 +274,31 @@ HTML_HEAD = """<!DOCTYPE html>
   .criterion-score { font-weight: 600; margin-bottom: 2px; }
   .criterion-reason { font-size: 0.72rem; color: #999; }
   .task-feedback { font-size: 0.72rem; color: #778; font-style: italic; padding: 4px 8px 8px 8px; }
+
+  /* Scoring detail */
+  .score-detail { margin: 0 20px 16px; border: 1px solid #2a2d42; border-radius: 6px; overflow: hidden; }
+  .score-detail-header {
+    padding: 8px 14px; background: #151728; font-size: 0.75rem; font-weight: 600;
+    color: #6677bb; cursor: pointer; user-select: none; display: flex; align-items: center; gap: 8px;
+  }
+  .score-detail-header:hover { background: #1a1e30; }
+  .score-detail-body { display: none; }
+  .score-detail-body.open { display: block; }
+  .score-task-block { border-top: 1px solid #2a2d42; padding: 12px 14px; }
+  .score-task-title { font-size: 0.78rem; font-weight: 600; color: #a0aaff; margin-bottom: 6px; }
+  .score-formula { font-size: 0.72rem; color: #aaa; font-family: monospace; margin-bottom: 8px; }
+  .score-lab-context {
+    font-size: 0.7rem; color: #7a8aaa; background: #0d1020; border-left: 2px solid #444a7a;
+    padding: 5px 8px; margin-bottom: 6px; line-height: 1.5;
+  }
+  .score-label { font-weight: 600; color: #8890bb; }
+  .score-chunks { margin-top: 6px; }
+  .score-chunk {
+    font-size: 0.7rem; color: #888; background: #0f1117; border-left: 2px solid #3a3d52;
+    padding: 4px 8px; margin-bottom: 4px; white-space: pre-wrap; word-break: break-word; max-height: 100px;
+    overflow-y: auto;
+  }
+  .score-meta { font-size: 0.68rem; color: #556; margin-top: 4px; }
   .score-high { color: #44cc88; }
   .score-mid  { color: #ff8833; }
   .score-low  { color: #ff4455; }
@@ -291,6 +316,13 @@ function toggleStudent(id) {
   block.classList.toggle('collapsed');
   const body = block.querySelector('.student-body');
   body.style.display = block.classList.contains('collapsed') ? 'none' : 'block';
+}
+
+function toggleDetail(id) {
+  const body = document.getElementById(id);
+  const hdr  = body.previousElementSibling;
+  const open = body.classList.toggle('open');
+  hdr.textContent = (open ? '▼' : '▶') + ' Scoring detail — text assigned per task & similarity scores';
 }
 
 function showPage(studentId, pageNum) {
@@ -311,7 +343,7 @@ function showPage(studentId, pageNum) {
 </script>
 """
 
-def build_student_html(student_id: str, idx: int, ingested: dict, segmented: dict = None, evaluated: dict = None) -> str:
+def build_student_html(student_id: str, idx: int, ingested: dict, segmented: dict = None, evaluated: dict = None, lab_tasks: dict = None) -> str:
     pages = ingested["pages"]
     total_imgs = ingested["total_images"]
     total_flagged = ingested.get("total_flagged_images", 0)
@@ -491,6 +523,71 @@ def build_student_html(student_id: str, idx: int, ingested: dict, segmented: dic
 
         html += '</div>'  # eval-section
 
+    # ── Scoring detail: text chunks + similarity scores per task ──
+    if segmented and evaluated and segmented.get("tasks"):
+        detail_id = f"sd_{idx}"
+        html += f'<div class="score-detail">'
+        html += f'<div class="score-detail-header" onclick="toggleDetail(\'{detail_id}\')">'
+        html += f'▶ Scoring detail — text assigned per task &amp; similarity scores</div>'
+        html += f'<div class="score-detail-body" id="{detail_id}">'
+
+        for task in evaluated["tasks"]:
+            tid   = task["task_id"]
+            max_m = task["max_marks"]
+            seg_task  = segmented["tasks"].get(tid, {}) if segmented else {}
+            lab_task  = (lab_tasks or {}).get(tid, {})
+            proc  = seg_task.get("procedure_score", "n/a")
+            expl  = seg_task.get("explanation_score", "n/a")
+            chunks = seg_task.get("text_chunks", [])
+            n_imgs = len(seg_task.get("image_paths", []))
+            awarded = task["awarded_marks"]
+            screenshot_score = task.get("criteria_scores", {}).get("screenshot_valid", {}).get("score", "n/a")
+            screenshot_reason = task.get("criteria_scores", {}).get("screenshot_valid", {}).get("reason", "")
+
+            html += f'<div class="score-task-block">'
+            html += f'<div class="score-task-title">{tid} — {awarded}/{max_m} marks</div>'
+
+            if isinstance(proc, float):
+                ss = screenshot_score if isinstance(screenshot_score, float) else 0.0
+                html += (f'<div class="score-formula">'
+                         f'{max_m} &times; (0.35 &times; proc&nbsp;<b>{proc:.3f}</b>'
+                         f' + 0.35 &times; expl&nbsp;<b>{expl:.3f}</b>'
+                         f' + 0.30 &times; screenshot&nbsp;<b>{ss:.3f}</b>)'
+                         f' = <b>{awarded}</b>'
+                         f'</div>')
+
+            # Lab context: what was the similarity compared against?
+            if lab_task:
+                lab_desc = lab_task.get("description", "")
+                lab_out  = lab_task.get("expected_outputs", [])
+                safe_desc = str(lab_desc).replace('<','&lt;').replace('>','&gt;')
+                html += f'<div class="score-lab-context">'
+                html += f'<span class="score-label">Lab description (procedure similarity target):</span> {safe_desc}<br>'
+                if lab_out:
+                    safe_out = '; '.join(str(o).replace('<','&lt;').replace('>','&gt;') for o in lab_out[:3])
+                    html += f'<span class="score-label">Expected outputs (explanation similarity target):</span> {safe_out}'
+                html += '</div>'
+
+            # Student text assigned to this task
+            if chunks:
+                html += '<div class="score-chunks">'
+                html += '<div class="score-label">Student text assigned to this task:</div>'
+                for chunk in chunks:
+                    safe = chunk[:400].replace('<','&lt;').replace('>','&gt;')
+                    html += f'<div class="score-chunk">{safe}</div>'
+                html += '</div>'
+            else:
+                html += '<div class="score-meta">No text chunks assigned to this task</div>'
+
+            html += f'<div class="score-meta">{n_imgs} image(s) assigned'
+            if screenshot_reason:
+                safe_r = str(screenshot_reason).replace('<','&lt;').replace('>','&gt;')
+                html += f' &mdash; screenshot: {safe_r}'
+            html += '</div>'
+            html += '</div>'  # score-task-block
+
+        html += '</div></div>'  # score-detail-body, score-detail
+
     html += '</div></div>'  # student-body, student-block
     return html
 
@@ -615,6 +712,15 @@ def main():
             result["ingested"] = load_json(ing_json)
             result["ingested_json"] = ing_json
 
+            # Always try to load existing segmented/evaluated JSONs for HTML rendering
+            seg_json_candidate = student_out / f"{pdf.stem}_segmented.json"
+            if seg_json_candidate.exists():
+                result["segmented"] = load_json(seg_json_candidate)
+                result["segmented_json"] = seg_json_candidate
+            eval_json_candidate = student_out / f"{pdf.stem}_evaluated.json"
+            if eval_json_candidate.exists():
+                result["evaluated"] = load_json(eval_json_candidate)
+
             if not args.no_segment:
                 seg_json = ing_json.parent / ing_json.name.replace("_ingested.json", "_segmented.json")
                 if args.skip_existing and seg_json.exists():
@@ -650,12 +756,15 @@ def main():
     html += f'<span class="meta">{len(results)} students · {sum(r["ingested"]["total_images"] for r in results)} total images extracted</span></div>'
     html += build_summary_html(results)
 
+    lab_tasks = load_json(lab_seg_path).get("tasks", {}) if lab_seg_path and lab_seg_path.exists() else {}
+
     for idx, r in enumerate(results):
         html += build_student_html(
             r["pdf"].stem, idx,
             r["ingested"],
             r.get("segmented"),
             r.get("evaluated"),
+            lab_tasks=lab_tasks,
         )
 
     html += HTML_SCRIPTS + "</body></html>"

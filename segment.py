@@ -1,378 +1,361 @@
 #!/usr/bin/env python3
 """
-segment.py — Stage 1
-Takes ingested JSON from ingest.py, calls Claude Haiku to semantically
-map each page's content to known task IDs from the lab manual.
+segment.py — Stage 1 (fully local, no API calls)
 
-Usage:
-    # Segment a student PDF (requires lab task schema):
-    python3 segment.py <ingested.json> --type student --tasks-json <lab_tasks.json>
+Lab manual  (--type lab):
+    Regex-based task extraction — finds task headings, groups text under each.
 
-    # Segment the lab manual itself (to extract task schema):
-    python3 segment.py <ingested.json> --type lab
+Student PDF (--type student):
+    Sentence-transformer semantic similarity.
+    Each student page is embedded and compared against every task description.
+    The similarity score IS the text evaluation score — segmentation and text
+    eval happen in a single pass with no separate evaluation step needed.
 
-Output structure (student):
-{
-  "source": "filename.pdf",
-  "type": "student",
-  "tasks": {
-    "1.1A": {
-      "text_chunks": ["..."],
-      "images": ["path/to/img.png", ...]
-    },
-    "1.1B-ICMP": { ... },
-    ...
-  },
-  "unmatched": [
-    { "page_num": N, "reason": "cover page / intro" }
-  ]
-}
+    Two scores are computed per task:
+        procedure_score  — similarity vs task description (did they do the right thing?)
+        explanation_score — similarity vs expected outputs (did they explain it correctly?)
 
-Output structure (lab manual):
-{
-  "source": "filename.pdf",
-  "type": "lab",
-  "tasks": {
-    "1.1A": {
-      "description": "Sniff IP packets using Scapy",
-      "expected_outputs": ["Wireshark screenshot showing captured packets", ...],
-      "text": "..."
-    },
-    ...
-  }
-}
+Rubric (--generate-rubric, --type lab only):
+    Local heuristic: weights by number of expected outputs + task position.
+    No API call needed.
+
+First run downloads ~80MB model (all-MiniLM-L6-v2), cached after.
 """
 
 import argparse
 import json
-import os
+import re
 import sys
 from pathlib import Path
 
-from groq import Groq
+import numpy as np
 
-# ── Prompts ──────────────────────────────────────────────────────────────────
+# ── Constants ─────────────────────────────────────────────────────────────────
 
-LAB_SEGMENTATION_PROMPT = """You are parsing a Computer Network Security lab manual PDF.
-Your job is to extract the task structure: task IDs, descriptions, and what students are expected to produce.
+MODEL_NAME = "all-MiniLM-L6-v2"
 
-The text below is extracted from the lab manual, page by page, in order.
+# Pages whose best task similarity falls below this go to "unmatched"
+SIMILARITY_THRESHOLD = 0.20
 
-Return ONLY a JSON object (no markdown, no explanation) in this exact format:
-{{
-  "tasks": {{
-    "<task_id>": {{
-      "description": "<one line description of what the task is>",
-      "expected_outputs": ["<what student must show/demonstrate>", ...],
-      "text": "<relevant task instructions, condensed>"
-    }}
-  }}
-}}
+# Average top-k page similarities to get the task score (reduces noise)
+TOP_K_PAGES = 3
 
-Task IDs should be normalized like: "1.1A", "1.1B-ICMP", "1.1B-TCP", "1.1B-Subnet", "1.2", "1.3", "1.4"
+TOTAL_MARKS = 10.0
 
-Lab manual text:
-{text}
-"""
-
-RUBRIC_PROMPT = """You are a university lab instructor creating a marking rubric for a Computer Network Security lab.
-
-The lab has the following tasks extracted from the lab manual:
-{tasks_json}
-
-Allocate marks across all tasks. Base your allocation on:
-- Task complexity (more steps / harder concepts = more marks)
-- Number of expected outputs required
-- Importance to core learning objectives
-
-For each task, also define 2-3 short evaluation criteria that describe what a good submission looks like,
-and a 1-2 sentence rationale explaining why this mark weight was chosen.
-
-Return ONLY a JSON object (no markdown, no explanation) in this exact format:
-{{
-  "rubric": {{
-    "<task_id>": {{
-      "marks": <number, can be 0.5 increments>,
-      "rationale": "<1-2 sentences explaining the mark allocation>",
-      "criteria": [
-        "<what earns full marks>",
-        "<what earns partial marks>",
-        "<what earns zero marks>"
-      ]
-    }}
-  }}
-}}
-"""
-
-STUDENT_SEGMENTATION_PROMPT = """You are processing a student's Computer Network Security lab report PDF.
-Your job is to map each piece of content (text and images) to the correct task ID.
-
-Known task IDs from the lab manual:
-{task_ids}
-
-The student's PDF content is provided page by page below.
-Each page has a page number, extracted text, and a list of image filenames on that page.
-
-Map each page's content to the appropriate task ID. A page may contain content for multiple tasks.
-Some pages may be cover pages, introductions, or unrelated content — mark those as "unmatched".
-
-Return ONLY a JSON object (no markdown, no explanation) in this exact format:
-{{
-  "tasks": {{
-    "<task_id>": {{
-      "text_chunks": ["<relevant text excerpts for this task>"],
-      "image_paths": ["<image filename>", ...]
-    }}
-  }},
-  "unmatched": [
-    {{"page_num": <N>, "reason": "<why it doesn't match a task>"}}
-  ]
-}}
-
-Only include task IDs that actually appear in the student's submission.
-For text_chunks, include the student's explanation/observation text, not just headings.
-
-Student PDF content:
-{content}
-"""
+# Matches explicit task headings — "Task" prefix is REQUIRED to avoid false
+# positives like version numbers (20.04) or IP addresses.
+# Captures: group 1 = task ID, group 2 (optional) = inline description after ":"
+# Handles "Task 1.1A", "Task 1.1 A", "Task 1.1 A : Sniff IP packets..."
+TASK_HEADING_RE = re.compile(
+    r'\bTask\s+(\d+\.\d+\s*[A-Za-z]?(?:\s*[-–]?\s*[A-Za-z]+)*)(?:\s*[:–]\s*(.+))?',
+    re.IGNORECASE
+)
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
-def build_text_for_lab(ingested: dict) -> str:
-    """Flatten all pages into a single text block for lab manual parsing."""
-    parts = []
-    for page in ingested["pages"]:
-        parts.append(f"--- Page {page['page_num']} ---\n{page['text']}")
-    return "\n\n".join(parts)
+def normalize_task_id(raw):
+    """'1.1 A' -> '1.1A', '1.1 B ICMP' -> '1.1B-ICMP', '1.1 B - HTML' -> '1.1B-HTML'"""
+    s = raw.strip().upper()
+    # Collapse spaces/hyphens around explicit hyphen/dash: "B - ICMP" -> "B-ICMP"
+    s = re.sub(r'\s*[-–]\s*', '-', s)
+    # Collapse space between digit and letter suffix: "1.1 B" -> "1.1B"
+    s = re.sub(r'(\d)\s+([A-Z])', r'\1\2', s)
+    # Collapse space between letter suffix and next word: "1.1B ICMP" -> "1.1B-ICMP"
+    s = re.sub(r'([A-Z])\s+([A-Z])', r'\1-\2', s)
+    return s
 
 
-def build_content_for_student(ingested: dict) -> str:
-    """Build a structured text representation of student PDF for segmentation."""
-    parts = []
-    for page in ingested["pages"]:
-        img_names = [Path(img["path"]).name for img in page["images"]]
-        img_str = f"  Images on this page: {img_names}" if img_names else "  Images on this page: none"
-        parts.append(
-            f"--- Page {page['page_num']} ---\n"
-            f"{page['text']}\n"
-            f"{img_str}"
-        )
-    return "\n\n".join(parts)
+def find_task_heading(text, known_ids):
+    """Return the first known task ID explicitly mentioned in text, or None.
+
+    Tries the full normalized candidate first, then progressively shorter
+    prefixes so 'Task 1.1B ICMP extra words' still matches '1.1B-ICMP'.
+    """
+    for m in TASK_HEADING_RE.finditer(text):
+        candidate = normalize_task_id(m.group(1))
+        if candidate in known_ids:
+            return candidate
+        # Try prefix matches: "1.1B-ICMP-EXTRA" -> try "1.1B-ICMP", then "1.1B"
+        parts = candidate.split('-')
+        for length in range(len(parts) - 1, 0, -1):
+            shorter = '-'.join(parts[:length])
+            if shorter in known_ids:
+                return shorter
+    return None
 
 
-def call_haiku(prompt: str, debug: bool = False) -> str:
-    """Call Groq (Llama 3.3 70B) and return the text response."""
-    client = Groq()  # reads GROQ_API_KEY from env
-
-    if debug:
-        print("\n[DEBUG] Prompt (first 500 chars):")
-        print(prompt[:500])
-        print("...")
-
-    message = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
-        max_tokens=4096,
-        messages=[{"role": "user", "content": prompt}],
-    )
-
-    response_text = message.choices[0].message.content
-
-    if debug:
-        usage = message.usage
-        print(f"\n[DEBUG] Response ({usage.prompt_tokens} in / {usage.completion_tokens} out tokens):")
-        print(response_text[:1000])
-        if len(response_text) > 1000:
-            print("... (truncated for debug)")
-
-    return response_text
+def load_model():
+    from sentence_transformers import SentenceTransformer
+    print(f"  Loading embedding model ({MODEL_NAME})...", end=" ", flush=True)
+    model = SentenceTransformer(MODEL_NAME)
+    print("ready")
+    return model
 
 
-def parse_json_response(raw: str) -> dict:
-    """Parse JSON from model response, stripping any accidental markdown fences."""
-    clean = raw.strip()
-    if clean.startswith("```"):
-        lines = clean.split("\n")
-        # remove first and last fence lines
-        clean = "\n".join(lines[1:-1] if lines[-1].strip() == "```" else lines[1:])
-    return json.loads(clean)
+# ── Lab manual: regex extraction ──────────────────────────────────────────────
 
+def extract_lab_tasks_regex(ingested):
+    """
+    Walk pages in order, use finditer to catch ALL task headings per page.
+    Extracts description from the heading line itself ("Task 1.1 A : <desc>").
+    No model or API needed.
+    """
+    pages = ingested["pages"]
+    task_order = []
+    task_text  = {}   # task_id -> accumulated body text
+    task_desc  = {}   # task_id -> inline description from heading line
+    current_task = None
 
-# ── Main segmentation functions ───────────────────────────────────────────────
+    for page in pages:
+        if page["page_num"] == 1:
+            continue  # skip table of contents
+        text = page["text"].strip()
 
-def segment_lab_manual(ingested: dict, debug: bool = False) -> dict:
-    print("Segmenting lab manual...")
-    text = build_text_for_lab(ingested)
-    prompt = LAB_SEGMENTATION_PROMPT.format(text=text)
-    raw = call_haiku(prompt, debug=debug)
-    parsed = parse_json_response(raw)
+        for m in TASK_HEADING_RE.finditer(text):
+            tid = normalize_task_id(m.group(1))
+            inline_desc = (m.group(2) or "").strip()
+            # Strip trailing boilerplate like page numbers or "using Scapy"
+            inline_desc = inline_desc.split('\n')[0].strip()
+
+            if tid not in task_text:
+                task_order.append(tid)
+                task_text[tid] = ""
+                task_desc[tid] = inline_desc or f"Task {tid}"
+            elif inline_desc and task_desc[tid] == f"Task {tid}":
+                task_desc[tid] = inline_desc
+
+            current_task = tid
+
+        if current_task:
+            task_text[current_task] += text + "\n"
+
+    # Drop section-header tasks: any task whose ID is a strict prefix of another
+    # task ID is a grouping header (e.g. "1.1" when "1.1A" and "1.1B" exist).
+    leaf_ids = [t for t in task_order
+                if not any(other != t and other.startswith(t) for other in task_order)]
+    dropped = [t for t in task_order if t not in leaf_ids]
+    if dropped:
+        print(f"  Dropped section headers (have sub-tasks): {dropped}")
+    task_order = leaf_ids
+
+    tasks = {}
+    for tid in task_order:
+        body = task_text.get(tid, "")
+        outputs = []
+        for line in body.split('\n'):
+            l = line.strip()
+            if l and len(l) > 15 and any(k in l.lower() for k in
+                    ['screenshot', 'terminal', 'wireshark', 'output',
+                     'provide', 'observe', 'demonstrate', 'run']):
+                outputs.append(l)
+        tasks[tid] = {
+            "description": task_desc.get(tid, f"Task {tid}"),
+            "expected_outputs": outputs[:4] if outputs else ["screenshot of output", "explanation of observation"],
+            "text": body[:600],
+        }
+
+    print(f"  Tasks found via regex: {task_order}")
     return {
         "source": ingested["source"],
         "type": "lab",
-        "tasks": parsed["tasks"],
+        "tasks": tasks,
     }
 
 
-def assign_orphan_images(ingested: dict, segmented: dict) -> dict:
-    """
-    Image-only pages (0 chars text) can't be matched by the LLM and land in
-    'unmatched'. Assign them to the most recently matched task by page order
-    so their images aren't silently dropped from evaluation.
-    Cover pages / conclusions (have text but no task match) stay unmatched.
-    """
-    # Build page_num -> task_id map from segmented tasks
-    # We need per-page assignments; segment output doesn't track that directly,
-    # so we rebuild from ingested page order and the unmatched list.
-    matched_pages = {}  # page_num -> task_id (last task seen up to that page)
+# ── Rubric: local heuristic ───────────────────────────────────────────────────
 
-    # Walk pages in order, track which task was last assigned
-    unmatched_page_nums = {u["page_num"] for u in segmented.get("unmatched", [])}
-    image_only_reasons = {"no relevant text", "no text", "image only", "no new information"}
+def generate_rubric_local(lab_result):
+    """
+    Distribute TOTAL_MARKS across tasks weighted by:
+      - Number of expected outputs (more = harder = more marks)
+      - Task position (later tasks tend to build on earlier ones)
+    """
+    tasks = lab_result["tasks"]
+    task_ids = list(tasks.keys())
+    n = len(task_ids)
 
-    # Build a rough page->task map: for each page not unmatched, assign to the
-    # task whose text_chunks contain text from that page. Since we don't have
-    # per-page assignments in the output, we use proximity: walk pages in order,
-    # remember the last task that had content, assign orphans to it.
+    weights = {}
+    for i, tid in enumerate(task_ids):
+        n_out = len(tasks[tid].get("expected_outputs", []))
+        weights[tid] = 1.0 + 0.4 * n_out + 0.3 * i
+
+    total_w = sum(weights.values())
+    rubric = {}
+    for i, (tid, w) in enumerate(weights.items()):
+        marks = round(TOTAL_MARKS * w / total_w, 2)
+        n_out = len(tasks[tid].get("expected_outputs", []))
+        rubric[tid] = {
+            "marks": marks,
+            "rationale": (
+                f"Task {i+1}/{n}: weighted by {n_out} expected output(s) "
+                f"and position in lab (later tasks are more complex)."
+            ),
+            "criteria": [
+                "High semantic similarity to expected task content with clear evidence (similarity ≥ 0.7)",
+                "Partial coverage of task content (similarity 0.4–0.7)",
+                "Missing or incorrect submission (similarity < 0.4)",
+            ],
+        }
+
+    # Fix floating-point drift so total is exactly TOTAL_MARKS
+    drift = round(TOTAL_MARKS - sum(r["marks"] for r in rubric.values()), 2)
+    if drift and task_ids:
+        rubric[task_ids[-1]]["marks"] = round(rubric[task_ids[-1]]["marks"] + drift, 2)
+
+    total = sum(r["marks"] for r in rubric.values())
+    print(f"  Rubric: {n} tasks, {total} marks total")
+    for tid, r in rubric.items():
+        print(f"    {tid}: {r['marks']} marks — {r['rationale'][:70]}")
+
+    return {"total_marks": TOTAL_MARKS, "rubric": rubric}
+
+
+# ── Student: sentence-transformer segmentation + scoring ─────────────────────
+
+def segment_student_local(ingested, tasks_json):
+    """
+    Single-pass segmentation + text evaluation using sentence-transformers.
+
+    For each task, computes:
+      procedure_score   — how well student pages match the task description
+      explanation_score — how well student pages match the expected outputs
+
+    Image-only pages are assigned to the nearest preceding task by proximity.
+    """
+    model = load_model()
+    task_ids = list(tasks_json["tasks"].keys())
+
+    # Build two reference texts per task
+    desc_texts = []      # for procedure score
+    output_texts = []    # for explanation score
+    for tid in task_ids:
+        t = tasks_json["tasks"][tid]
+        desc_texts.append(t.get("description", tid))
+        outputs = t.get("expected_outputs", [])
+        output_texts.append(" ".join(outputs) if outputs else t.get("description", tid))
+
+    # Embed task references
+    desc_emb   = model.encode(desc_texts,   normalize_embeddings=True)    # [T, d]
+    output_emb = model.encode(output_texts, normalize_embeddings=True)    # [T, d]
+
+    # Collect pages with text
+    pages = ingested["pages"]
+    text_pages = [(p["page_num"], p["text"].strip()) for p in pages if p["text"].strip()]
+    all_page_images = {p["page_num"]: [img["path"] for img in p.get("images", [])] for p in pages}
+
+    result_tasks = {tid: {"text_chunks": [], "image_paths": [],
+                           "_proc_sims": [], "_expl_sims": []} for tid in task_ids}
+    page_task_map = {}  # page_num -> assigned task_id
+
+    if text_pages:
+        page_nums, page_texts = zip(*text_pages)
+        page_emb = model.encode(list(page_texts), normalize_embeddings=True)  # [P, d]
+
+        proc_sim = desc_emb   @ page_emb.T   # [T, P]
+        expl_sim = output_emb @ page_emb.T   # [T, P]
+
+        for pi, (pnum, ptext) in enumerate(zip(page_nums, page_texts)):
+            # Explicit heading takes priority over similarity
+            explicit = find_task_heading(ptext, task_ids)
+            if explicit:
+                assigned = explicit
+            else:
+                best_t = int(np.argmax(proc_sim[:, pi]))
+                if float(proc_sim[best_t, pi]) < SIMILARITY_THRESHOLD:
+                    # Too dissimilar to any task — unmatched
+                    page_task_map[pnum] = None
+                    continue
+                assigned = task_ids[best_t]
+
+            page_task_map[pnum] = assigned
+            task_idx = task_ids.index(assigned)
+            result_tasks[assigned]["text_chunks"].append(ptext)
+            result_tasks[assigned]["image_paths"].extend(all_page_images.get(pnum, []))
+            result_tasks[assigned]["_proc_sims"].append(float(proc_sim[task_idx, pi]))
+            result_tasks[assigned]["_expl_sims"].append(float(expl_sim[task_idx, pi]))
+
+    # Proximity assignment for image-only pages
+    unmatched = []
     last_task = None
-    updated_tasks = {tid: dict(t) for tid, t in segmented["tasks"].items()}
-    still_unmatched = []
-
-    for page in ingested["pages"]:
+    for page in pages:
         pnum = page["page_num"]
-        page_text = page["text"].strip()
-        page_images = page.get("images", [])
+        has_text = bool(page["text"].strip())
+        images = all_page_images.get(pnum, [])
 
-        if pnum not in unmatched_page_nums:
-            # Matched page — update last_task by checking which task gained content
-            # from this page (heuristic: if page has text, some task owns it)
-            if page_text:
-                # Find which task has text_chunks matching this page's content
-                for tid, tdata in updated_tasks.items():
-                    for chunk in tdata.get("text_chunks", []):
-                        if chunk and chunk[:30] in page_text or page_text[:30] in chunk:
-                            last_task = tid
-                            break
-            continue
+        if pnum in page_task_map:
+            if page_task_map[pnum]:
+                last_task = page_task_map[pnum]
+            else:
+                unmatched.append({"page_num": pnum, "reason": "low similarity to all tasks"})
+        elif not has_text and images and last_task:
+            # Image-only page: absorb into last matched task
+            result_tasks[last_task]["image_paths"].extend(images)
+        elif not has_text and images:
+            unmatched.append({"page_num": pnum, "reason": "image-only, no preceding task context"})
+        elif not has_text:
+            unmatched.append({"page_num": pnum, "reason": "empty page"})
 
-        # Unmatched page — decide what to do
-        reason = next((u["reason"] for u in segmented["unmatched"] if u["page_num"] == pnum), "")
-        is_image_only = not page_text and page_images
+    # Compute final scores and clean up
+    for tid in task_ids:
+        proc_sims = sorted(result_tasks[tid]["_proc_sims"], reverse=True)[:TOP_K_PAGES]
+        expl_sims = sorted(result_tasks[tid]["_expl_sims"], reverse=True)[:TOP_K_PAGES]
+        result_tasks[tid]["procedure_score"]    = round(float(np.mean(proc_sims)), 4) if proc_sims else 0.0
+        result_tasks[tid]["explanation_score"]  = round(float(np.mean(expl_sims)), 4) if expl_sims else 0.0
+        del result_tasks[tid]["_proc_sims"]
+        del result_tasks[tid]["_expl_sims"]
 
-        if is_image_only and last_task:
-            # Absorb orphan images into the last matched task
-            img_paths = [img["path"] for img in page_images]
-            existing = updated_tasks[last_task].get("image_paths", [])
-            updated_tasks[last_task]["image_paths"] = existing + [
-                p for p in img_paths if p not in existing
-            ]
-        else:
-            still_unmatched.append({"page_num": pnum, "reason": reason})
+    # Drop tasks with no content
+    submitted = {tid: t for tid, t in result_tasks.items() if t["text_chunks"] or t["image_paths"]}
+
+    print(f"  Tasks mapped: {list(submitted.keys())}")
+    if unmatched:
+        print(f"  Unmatched pages: {[u['page_num'] for u in unmatched]}")
+    for tid, t in submitted.items():
+        print(f"    {tid}: proc={t['procedure_score']:.2f}  expl={t['explanation_score']:.2f}  "
+              f"chunks={len(t['text_chunks'])}  images={len(t['image_paths'])}")
 
     return {
-        **segmented,
-        "tasks": updated_tasks,
-        "unmatched": still_unmatched,
-    }
-
-
-def segment_student_pdf(ingested: dict, tasks_json: dict, debug: bool = False) -> dict:
-    print(f"Segmenting student PDF: {ingested['source']}")
-    task_ids = list(tasks_json["tasks"].keys())
-    content = build_content_for_student(ingested)
-    prompt = STUDENT_SEGMENTATION_PROMPT.format(
-        task_ids=json.dumps(task_ids, indent=2),
-        content=content,
-    )
-    raw = call_haiku(prompt, debug=debug)
-    parsed = parse_json_response(raw)
-    segmented = {
         "source": ingested["source"],
         "type": "student",
-        "tasks": parsed.get("tasks", {}),
-        "unmatched": parsed.get("unmatched", []),
+        "tasks": submitted,
+        "unmatched": unmatched,
     }
-    return assign_orphan_images(ingested, segmented)
-
-
-def generate_rubric(tasks_json: dict, debug: bool = False) -> dict:
-    """Ask the LLM to allocate marks across tasks, then normalize to exactly 10."""
-    print("Generating rubric...")
-    tasks_summary = {
-        tid: {
-            "description": t["description"],
-            "expected_outputs": t["expected_outputs"],
-        }
-        for tid, t in tasks_json["tasks"].items()
-    }
-    prompt = RUBRIC_PROMPT.format(tasks_json=json.dumps(tasks_summary, indent=2))
-    raw = call_haiku(prompt, debug=debug)
-    parsed = parse_json_response(raw)
-
-    # Normalize to exactly 10 marks, rounding to 2 decimal places
-    raw_total = sum(v["marks"] for v in parsed["rubric"].values())
-    scale = 10.0 / raw_total if raw_total else 1.0
-    for entry in parsed["rubric"].values():
-        entry["marks"] = round(entry["marks"] * scale, 2)
-
-    # Fix rounding drift on the last task so sum is exactly 10
-    total = sum(v["marks"] for v in parsed["rubric"].values())
-    drift = round(10.0 - total, 2)
-    if drift:
-        last_key = list(parsed["rubric"].keys())[-1]
-        parsed["rubric"][last_key]["marks"] = round(
-            parsed["rubric"][last_key]["marks"] + drift, 2
-        )
-
-    parsed["total_marks"] = 10.0
-    total = sum(v["marks"] for v in parsed["rubric"].values())
-    print(f"  Rubric generated: {len(parsed['rubric'])} tasks, {total} marks total")
-    for tid, r in parsed["rubric"].items():
-        print(f"    {tid}: {r['marks']} marks — {r.get('rationale', '')[:80]}")
-    return parsed
 
 
 # ── Entry point ───────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Segment an ingested PDF JSON into tasks.")
+    parser = argparse.ArgumentParser(description="Segment an ingested PDF JSON into tasks (local, no API).")
     parser.add_argument("ingested_json", help="Path to <stem>_ingested.json from ingest.py")
-    parser.add_argument("--type", choices=["lab", "student"], required=True,
-                        help="'lab' to extract task schema, 'student' to map student content to tasks")
+    parser.add_argument("--type", choices=["lab", "student"], required=True)
     parser.add_argument("--tasks-json", help="Path to lab_segmented.json (required for --type student)")
     parser.add_argument("--generate-rubric", action="store_true",
-                        help="After --type lab: generate a 10-mark rubric and save alongside segmented JSON")
-    parser.add_argument("--debug", action="store_true", help="Print prompt/response debug info")
+                        help="After --type lab: generate a local heuristic rubric")
     args = parser.parse_args()
 
-    # Load ingested JSON
     ingested_path = Path(args.ingested_json)
-    with open(ingested_path) as f:
+    with open(ingested_path, encoding="utf-8") as f:
         ingested = json.load(f)
 
     if args.type == "lab":
-        result = segment_lab_manual(ingested, debug=args.debug)
+        result = extract_lab_tasks_regex(ingested)
     else:
         if not args.tasks_json:
             print("Error: --tasks-json is required for --type student", file=sys.stderr)
             sys.exit(1)
-        with open(args.tasks_json) as f:
+        with open(args.tasks_json, encoding="utf-8") as f:
             tasks_json = json.load(f)
-        result = segment_student_pdf(ingested, tasks_json, debug=args.debug)
+        result = segment_student_local(ingested, tasks_json)
 
-    # Save output
     out_path = ingested_path.parent / ingested_path.name.replace("_ingested.json", "_segmented.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2)
+    print(f"\nSaved: {out_path}")
 
     if args.type == "lab" and args.generate_rubric:
-        rubric = generate_rubric(result, debug=args.debug)
+        rubric = generate_rubric_local(result)
         rubric_path = out_path.parent / "rubric.json"
         with open(rubric_path, "w", encoding="utf-8") as f:
             json.dump(rubric, f, indent=2)
         print(f"Rubric saved: {rubric_path}")
-
-    print(f"\nSegmentation complete.")
-    print(f"Tasks found: {list(result['tasks'].keys())}")
-    if result.get("unmatched"):
-        print(f"Unmatched pages: {[u['page_num'] for u in result['unmatched']]}")
-    print(f"Saved: {out_path}")
